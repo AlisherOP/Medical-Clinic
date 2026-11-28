@@ -323,7 +323,7 @@
         </div>
       </div>
 
-      <!-- BOTTOM WORKFLOW SPLIT: WEB ENTRY LOG (2/3) + STATUS SUMMARY (1/3) -->
+      <!-- BOTTOM WORKFLOW SPLIT: WEB ENTRY LOG (2/3) + STATUS & APPOINTMENTS (1/3) -->
       <div id="entry-log" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
         <!-- Left 2 Columns: Web Entry & Access Log -->
@@ -450,31 +450,74 @@
           </div>
         </div>
 
-        <!-- Right Column: Clinic & System Status -->
-        <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
-          <div class="border-b border-[#E6E4DD] pb-3">
-            <h3 class="text-sm font-bold text-[#1C1C1B]">System &amp; Clinic Status</h3>
-            <p class="text-[11px] text-[#6E716A]">Live operational summary</p>
+        <!-- Right Column: Clinic & System Status + Recent Appointments -->
+        <div class="space-y-6">
+          <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
+            <div class="border-b border-[#E6E4DD] pb-3">
+              <h3 class="text-sm font-bold text-[#1C1C1B]">System &amp; Clinic Status</h3>
+              <p class="text-[11px] text-[#6E716A]">Live operational summary</p>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
+                <span class="font-medium text-[#1C1C1B]">Database Status</span>
+                <span class="px-2 py-0.5 rounded bg-[#EEF2EC] text-[#14241E] font-semibold text-[11px]">Connected</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
+                <span class="font-medium text-[#1C1C1B]">Active Appointments</span>
+                <span class="font-bold text-[#1C1C1B]">{{ $appointmentCount }}</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
+                <span class="font-medium text-[#1C1C1B]">Assigned Beds</span>
+                <span class="font-bold text-[#1C1C1B]">{{ $bedCount }}</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
+                <span class="font-medium text-[#1C1C1B]">Completion Rate</span>
+                <span class="font-bold text-[#14241E]">
+                  {{ $appointmentCount > 0 ? round(($completedCount / $appointmentCount) * 100) . '%' : '0%' }}
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div class="space-y-3 text-xs">
-            <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
-              <span class="font-medium text-[#1C1C1B]">Database Status</span>
-              <span class="px-2 py-0.5 rounded bg-[#EEF2EC] text-[#14241E] font-semibold text-[11px]">Connected</span>
+          <!-- Recent Appointments Snapshot -->
+          <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
+            <div class="flex items-center justify-between border-b border-[#E6E4DD] pb-3">
+              <div>
+                <h3 class="text-sm font-bold text-[#1C1C1B]">Recent Appointments</h3>
+                <p class="text-[11px] text-[#6E716A]">Latest active &amp; scheduled visits</p>
+              </div>
+              @if(Route::has('appointments.index'))
+                <a href="{{ route('appointments.index') }}" class="text-[11px] font-semibold text-[#14241E] hover:underline">
+                  View All →
+                </a>
+              @endif
             </div>
-            <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
-              <span class="font-medium text-[#1C1C1B]">Active Appointments</span>
-              <span class="font-bold text-[#1C1C1B]">{{ $appointmentCount }}</span>
-            </div>
-            <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
-              <span class="font-medium text-[#1C1C1B]">Assigned Beds</span>
-              <span class="font-bold text-[#1C1C1B]">{{ $bedCount }}</span>
-            </div>
-            <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
-              <span class="font-medium text-[#1C1C1B]">Completion Rate</span>
-              <span class="font-bold text-[#14241E]">
-                {{ $appointmentCount > 0 ? round(($completedCount / $appointmentCount) * 100) . '%' : '0%' }}
-              </span>
+
+            <div class="space-y-2.5 text-xs">
+              @forelse($upcomingAppointments ?? [] as $appt)
+                @php
+                  $apptTime = $appt->scheduled_at ?? $appt->appointment_date ?? $appt->date ?? $appt->created_at;
+                  $formattedTime = $apptTime ? \Carbon\Carbon::parse($apptTime)->format('M d, H:i') : 'Unscheduled';
+                  $statusLabel = str_replace('_', ' ', $appt->status ?? 'scheduled');
+                @endphp
+                <div class="p-3 rounded-lg bg-[#F9F8F4] flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="font-bold text-[#1C1C1B] truncate">
+                      Appointment #{{ $appt->id }}
+                      @if(!empty($appt->patient_id))
+                        · Patient #{{ $appt->patient_id }}
+                      @endif
+                    </p>
+                    <p class="text-[11px] text-[#6E716A]">{{ $formattedTime }}</p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize bg-[#EEF2EC] text-[#14241E] shrink-0">
+                    {{ $statusLabel }}
+                  </span>
+                </div>
+              @empty
+                <p class="text-[11px] text-[#6E716A] text-center py-3">No active appointments in this window.</p>
+              @endforelse
             </div>
           </div>
         </div>
@@ -501,8 +544,8 @@
       <div class="space-y-1.5">
         <p class="text-[10px] font-bold uppercase tracking-wider text-[#6E716A]">Quick Presets</p>
         <div class="flex flex-wrap gap-1.5 text-[11px]">
-          <button 
-            type ="button"
+          <button
+            type="button"
             onclick="useBroadcastPreset('Outpatient queue running ~15 mins behind schedule.')"
             class="px-2.5 py-1 rounded-lg bg-[#F9F8F4] border border-[#E6E4DD] text-[#1C1C1B] hover:bg-[#EEF2EC] transition"
           >
@@ -525,38 +568,39 @@
         </div>
       </div>
 
-    <form method="POST" action="{{ route('dashboard.broadcast') }}" class="space-y-4">
-      @csrf
-      <div>
-        <label for="broadcastMessageInput" class="block text-xs font-semibold text-[#1C1C1B] mb-1">
-          Alert Message
-        </label>
-        <textarea
-          id="broadcastMessageInput"
-          name="message"
-          rows="3"
-          maxlength="280"
-          required
-          placeholder="Type a clinic-wide notice..."
-          class="w-full px-3 py-2 rounded-lg bg-[#F9F8F4] border border-[#E6E4DD] text-xs text-[#1C1C1B] outline-none focus:border-[#14241E]"
-        ></textarea>
-      </div>
-      <div class="flex items-center justify-end gap-2 text-xs">
-        <button
-          type="button"
-          onclick="closeBroadcastModal()"
-          class="px-4 py-2 rounded-lg border border-[#E6E4DD] text-[#1C1C1B] font-semibold hover:bg-[#F9F8F4] transition"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          class="px-4 py-2 rounded-lg bg-[#14241E] text-white font-semibold hover:bg-[#1E352C] transition"
-        >
-          Send Notice
-        </button>
-      </div>
-    </form>
+      <form method="POST" action="{{ route('dashboard.broadcast') }}" class="space-y-4">
+        @csrf
+        <div>
+          <label for="broadcastMessageInput" class="block text-xs font-semibold text-[#1C1C1B] mb-1">
+            Alert Message
+          </label>
+          <textarea
+            id="broadcastMessageInput"
+            name="message"
+            rows="3"
+            maxlength="280"
+            required
+            placeholder="Type a clinic-wide notice..."
+            class="w-full px-3 py-2 rounded-lg bg-[#F9F8F4] border border-[#E6E4DD] text-xs text-[#1C1C1B] outline-none focus:border-[#14241E]"
+          ></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 text-xs">
+          <button
+            type="button"
+            onclick="closeBroadcastModal()"
+            class="px-4 py-2 rounded-lg border border-[#E6E4DD] text-[#1C1C1B] font-semibold hover:bg-[#F9F8F4] transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-lg bg-[#14241E] text-white font-semibold hover:bg-[#1E352C] transition"
+          >
+            Send Notice
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script>
@@ -580,7 +624,7 @@
       if (!input) return;
       input.value = text;
       input.focus();
-    } 
+    }
   </script>
 
 </body>
