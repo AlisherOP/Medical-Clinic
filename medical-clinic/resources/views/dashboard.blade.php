@@ -19,13 +19,13 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex antialiased">
+<body class="h-screen overflow-hidden flex antialiased">
 
   <!-- LEFT PERSISTENT SIDEBAR (Deep Forest #14241E + QMS Navigation) -->
-  <aside class="w-64 bg-[#14241E] text-[#E6E4DD] flex flex-col justify-between p-5 min-h-screen shrink-0">
-    <div class="space-y-6">
+  <aside class="w-64 bg-[#14241E] text-[#E6E4DD] flex flex-col justify-between p-4 h-screen shrink-0">
+    <div class="space-y-4 min-h-0">
       <!-- Brand Header -->
-      <div class="flex items-center gap-3 px-2 pb-4 border-b border-white/10">
+      <div class="flex items-center gap-3 px-2 pb-3 border-b border-white/10">
         <div class="w-9 h-9 rounded-lg bg-[#E6E4DD] text-[#14241E] flex items-center justify-center font-serif-display font-bold text-xl">
           Q
         </div>
@@ -36,40 +36,40 @@
       </div>
 
       <!-- Navigation Links -->
-      <nav class="space-y-1 text-xs font-medium">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-white/15 text-white font-semibold">
+      <nav class="space-y-0.5 text-xs font-medium">
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg bg-white/15 text-white font-semibold">
           <span>⊞</span>
           <span>Dashboard</span>
         </a>
-        <a href="{{ Route::has('doctors.index') ? route('doctors.index') : '#doctors' }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="{{ Route::has('doctors.index') ? route('doctors.index') : '#doctors' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
           <span>🩺</span>
           <span>Doctors</span>
         </a>
-        <a href="{{ Route::has('services.index') ? route('services.index') : '#services' }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="{{ Route::has('services.index') ? route('services.index') : '#services' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
           <span>📋</span>
           <span>Services</span>
         </a>
-        <a href="{{ Route::has('appointments.index') ? route('appointments.index') : '#appointments' }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="{{ Route::has('appointments.index') ? route('appointments.index') : '#appointments' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
           <span>📅</span>
           <span>Appointments</span>
         </a>
-        <a href="{{ Route::has('operations.index') ? route('operations.index') : '#operations' }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="{{ Route::has('operations.index') ? route('operations.index') : '#operations' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
           <span>⏱</span>
           <span>Operation Schedule</span>
         </a>
-        <a href="#analytics" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="#analytics" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
           <span>📊</span>
           <span>Analytics</span>
         </a>
-        <a href="#reports" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="#reports" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
           <span>📄</span>
           <span>Reports</span>
         </a>
-        <a href="#entry-log" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="#entry-log" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
           <span>👥</span>
           <span>Users &amp; Entries</span>
         </a>
-        <a href="#audit-logs" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="#audit-logs" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
           <span>🛡</span>
           <span>Audit Logs</span>
         </a>
@@ -77,7 +77,7 @@
     </div>
 
     <!-- Signed-In User Footer -->
-    <div class="pt-4 border-t border-white/10 space-y-3">
+    <div class="pt-3 border-t border-white/10 space-y-2.5">
       <div class="px-2">
         <p class="text-[10px] uppercase tracking-wider text-[#A3A89E]">Signed in as</p>
         <p class="text-xs font-bold text-white mt-0.5">{{ auth()->user()->full_name ?? auth()->user()->name ?? 'Aslan Rahmatulloev' }}</p>
