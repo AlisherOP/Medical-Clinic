@@ -137,6 +137,23 @@ class DashboardController extends Controller
         }
         $activeBeds = $bedsQuery->count();
 
+        // Recent / Upcoming Appointments snapshot (up to 5)
+        $upcomingAppointments = collect();
+        if (Schema::hasTable('appointments')) {
+            $recentApptsQuery = Appointment::query();
+            if ($hasDateFilter && $appointmentDateCol) {
+                $applyDateRange($recentApptsQuery, $appointmentDateCol);
+            }
+            if (Schema::hasColumn('appointments', 'status')) {
+                $recentApptsQuery->whereNotIn('status', ['cancelled', 'canceled']);
+            }
+            $orderCol = $appointmentDateCol ?? 'id';
+            $upcomingAppointments = $recentApptsQuery
+                ->orderByDesc($orderCol)
+                ->take(5)
+                ->get();
+        }
+
         // Latest sessions map
         $latestSessions = collect();
         if (Schema::hasTable('sessions')) {
@@ -164,6 +181,7 @@ class DashboardController extends Controller
             'cancelledAppointments',
             'pendingAppointments',
             'activeBeds',
+            'upcomingAppointments',
             'entries',
             'totalEntriesCount',
             'latestSessions',
