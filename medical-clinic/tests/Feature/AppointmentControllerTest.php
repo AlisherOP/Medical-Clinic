@@ -5,12 +5,33 @@ namespace Tests\Feature;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Patient;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class AppointmentControllerTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected User $user;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->user = User::factory()->create(['role' => 'receptionist']);
+        $this->actingAs($this->user);
+    }
+
+    public function test_guest_cannot_access_appointments_and_is_redirected_to_login(): void
+    {
+        Auth::logout();
+
+        $response = $this->get('/appointments');
+
+        $response->assertRedirect(route('login'));
+    }
 
     public function test_appointments_index_page_loads_successfully(): void
     {
