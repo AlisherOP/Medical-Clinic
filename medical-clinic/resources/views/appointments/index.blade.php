@@ -58,7 +58,7 @@
   <div class="bg-white p-6 rounded-xl border border-[#E6E4DD] flex flex-wrap items-center justify-between gap-4">
     <div>
       <p class="text-[10px] font-bold tracking-widest uppercase text-[#6E716A] mb-1">Outpatient Clinic &amp; Triage Queue</p>
-      <h2 class="text-3xl font-serif-display font-bold text-[#1C1C1B]">Live Appointment Queue Board</h2>
+      <h2 class="text-3xl font-bold text-[#1C1C1B]">Live Appointment Queue Board</h2>
       <p class="text-xs text-[#6E716A] mt-0.5">
         Manage real-time outpatient check-ins, doctor assignments, and consultation statuses.
       </p>
@@ -155,7 +155,7 @@
         <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">Total Today</span>
         <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Live</span>
       </div>
-      <p class="text-3xl font-serif-display font-bold text-[#1C1C1B]" id="kpi-total">{{ $kpis['total'] }}</p>
+      <p class="text-3xl font-bold text-[#1C1C1B]" id="kpi-total">{{ $kpis['total'] }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Scheduled patients</p>
     </div>
 
@@ -165,7 +165,7 @@
         <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">Waiting Lobby</span>
         <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F3F1EA] text-[#1C1C1B]">Queue</span>
       </div>
-      <p class="text-3xl font-serif-display font-bold text-[#1C1C1B]" id="kpi-waiting">{{ $kpis['waiting'] }}</p>
+      <p class="text-3xl font-bold text-[#1C1C1B]" id="kpi-waiting">{{ $kpis['waiting'] }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Checked-in &amp; ready</p>
     </div>
 
@@ -175,7 +175,7 @@
         <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">In Consultation</span>
         <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Active</span>
       </div>
-      <p class="text-3xl font-serif-display font-bold text-[#14241E]" id="kpi-progress">{{ $kpis['in_progress'] }}</p>
+      <p class="text-3xl font-bold text-[#14241E]" id="kpi-progress">{{ $kpis['in_progress'] }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Inside doctor room</p>
     </div>
 
@@ -185,7 +185,7 @@
         <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">Completed</span>
         <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Done</span>
       </div>
-      <p class="text-3xl font-serif-display font-bold text-[#14241E]" id="kpi-completed">{{ $kpis['completed'] }}</p>
+      <p class="text-3xl font-bold text-[#14241E]" id="kpi-completed">{{ $kpis['completed'] }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Finished visits</p>
     </div>
 
@@ -195,7 +195,7 @@
         <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">Cancelled</span>
         <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F9EAEA] text-[#8B2626]">Audit</span>
       </div>
-      <p class="text-3xl font-serif-display font-bold text-[#8B2626]" id="kpi-cancelled">{{ $kpis['cancelled'] }}</p>
+      <p class="text-3xl font-bold text-[#8B2626]" id="kpi-cancelled">{{ $kpis['cancelled'] }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Slot released safely</p>
     </div>
   </div>
@@ -739,7 +739,7 @@
     <!-- Lobby Top Bar -->
     <header class="h-16 px-8 border-b border-white/10 flex items-center justify-between shrink-0 bg-[#0F1C17]">
       <div class="flex items-center gap-4">
-        <div class="w-10 h-10 rounded-lg bg-white text-[#14241E] flex items-center justify-center font-serif-display font-bold text-2xl">
+        <div class="w-10 h-10 rounded-lg bg-white text-[#14241E] flex items-center justify-center font-bold text-2xl">
           Q
         </div>
         <div>

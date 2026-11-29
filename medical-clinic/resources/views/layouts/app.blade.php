@@ -10,16 +10,13 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background-color: #F9F8F4;
       color: #1C1C1B;
-    }
-    .font-serif-display {
-      font-family: 'Cormorant Garamond', Georgia, serif;
     }
     /* Subtle custom scrollbars */
     ::-webkit-scrollbar {
@@ -47,7 +44,7 @@
     <div class="space-y-4 min-h-0">
       <!-- Brand Header -->
       <div class="flex items-center gap-3 px-2 pb-3 border-b border-white/10">
-        <div class="w-9 h-9 rounded-lg bg-[#E6E4DD] text-[#14241E] flex items-center justify-center font-serif-display font-bold text-xl">
+        <div class="w-9 h-9 rounded-lg bg-[#E6E4DD] text-[#14241E] flex items-center justify-center font-bold text-xl">
           Q
         </div>
         <div>
@@ -104,10 +101,20 @@
         <p class="text-xs font-bold text-white mt-0.5">{{ auth()->user()->full_name ?? 'Alisher / Lead' }}</p>
         <p class="text-[11px] text-[#A3A89E] capitalize">{{ auth()->user()->role ?? 'admin' }}</p>
       </div>
-      <a href="#" class="flex items-center justify-center gap-2 w-full py-2 rounded-lg border border-white/15 text-xs text-[#E6E4DD] hover:bg-white/10 transition">
-        <span>↪</span>
-        <span>Sign Out</span>
-      </a>
+      @if(Route::has('logout'))
+        <form method="POST" action="{{ route('logout') }}">
+          @csrf
+          <button type="submit" class="flex items-center justify-center gap-2 w-full py-2 rounded-lg border border-white/15 text-xs text-[#E6E4DD] hover:bg-white/10 transition">
+            <span>↪</span>
+            <span>Sign Out</span>
+          </button>
+        </form>
+      @else
+        <a href="#" class="flex items-center justify-center gap-2 w-full py-2 rounded-lg border border-white/15 text-xs text-[#E6E4DD] hover:bg-white/10 transition">
+          <span>↪</span>
+          <span>Sign Out</span>
+        </a>
+      @endif
     </div>
   </aside>
 

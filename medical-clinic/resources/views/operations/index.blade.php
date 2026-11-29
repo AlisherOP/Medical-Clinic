@@ -9,7 +9,7 @@
   <div class="bg-white p-6 rounded-xl border border-[#E6E4DD] flex flex-wrap items-center justify-between gap-4">
     <div>
       <p class="text-[10px] font-bold tracking-widest uppercase text-[#6E716A] mb-1">Surgical Theatre &amp; Real-Time Scheduling</p>
-      <h2 class="text-3xl font-serif-display font-bold text-[#1C1C1B]">Operation Schedule &amp; Theatre Monitoring</h2>
+      <h2 class="text-3xl font-bold text-[#1C1C1B]">Operation Schedule &amp; Theatre Monitoring</h2>
       <p class="text-xs text-[#6E716A] mt-0.5">
         Live surgical caseload tracking, operating theatre capacity, and procedural audit logs.
       </p>
@@ -64,7 +64,7 @@
           <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">1. Today's Caseload</span>
           <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F9EAEA] text-[#8B2626]">Emergency Priority</span>
         </div>
-        <p class="text-3xl font-serif-display font-bold text-[#1C1C1B]" id="kpi-caseload-total">
+        <p class="text-3xl font-bold text-[#1C1C1B]" id="kpi-caseload-total">
           {{ $metrics['caseload']['total'] }} <span class="text-sm font-sans font-medium text-[#6E716A]">Cases</span>
         </p>
       </div>
@@ -85,7 +85,7 @@
           <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">2. Today's Completed</span>
           <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Pending Active</span>
         </div>
-        <p class="text-3xl font-serif-display font-bold text-[#14241E]" id="kpi-completed-count">
+        <p class="text-3xl font-bold text-[#14241E]" id="kpi-completed-count">
           {{ $metrics['completed']['completed'] }} <span class="text-sm font-sans font-medium text-[#6E716A]">Done</span>
         </p>
       </div>
@@ -106,7 +106,7 @@
           <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">3. Today's Cancelled</span>
           <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F9EAEA] text-[#8B2626]">Audit Logs</span>
         </div>
-        <p class="text-3xl font-serif-display font-bold text-[#8B2626]" id="kpi-cancelled-count">
+        <p class="text-3xl font-bold text-[#8B2626]" id="kpi-cancelled-count">
           {{ $metrics['cancelled']['cancelled'] }} <span class="text-sm font-sans font-medium text-[#6E716A]">Cancelled</span>
         </p>
       </div>
@@ -124,7 +124,7 @@
           <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">4. Theatre Utilization</span>
           <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Average Duration</span>
         </div>
-        <p class="text-3xl font-serif-display font-bold text-[#1C1C1B]" id="kpi-utilization-rate">
+        <p class="text-3xl font-bold text-[#1C1C1B]" id="kpi-utilization-rate">
           {{ $metrics['theatre_utilization']['rate'] }}%
         </p>
         <!-- Progress bar -->

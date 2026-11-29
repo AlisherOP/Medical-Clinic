@@ -7,15 +7,12 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background-color: #F9F8F4;
       color: #1C1C1B;
-    }
-    .font-serif-display {
-      font-family: 'Cormorant Garamond', Georgia, serif;
     }
   </style>
 </head>
@@ -26,7 +23,7 @@
     <div class="space-y-4 min-h-0">
       <!-- Brand Header -->
       <div class="flex items-center gap-3 px-2 pb-3 border-b border-white/10">
-        <div class="w-9 h-9 rounded-lg bg-[#E6E4DD] text-[#14241E] flex items-center justify-center font-serif-display font-bold text-xl">
+        <div class="w-9 h-9 rounded-lg bg-[#E6E4DD] text-[#14241E] flex items-center justify-center font-bold text-xl">
           Q
         </div>
         <div>
@@ -165,7 +162,7 @@
       <div class="bg-white p-6 rounded-xl border border-[#E6E4DD] flex flex-wrap items-center justify-between gap-4">
         <div>
           <p class="text-[10px] font-bold tracking-widest uppercase text-[#6E716A] mb-1">Clinical Precision &amp; Operations</p>
-          <h2 class="text-3xl font-serif-display font-bold text-[#1C1C1B]">Dashboard Overview</h2>
+          <h2 class="text-3xl font-bold text-[#1C1C1B]">Dashboard Overview</h2>
           <p class="text-xs text-[#6E716A] mt-0.5">
             @if($fromVal !== '' || $toVal !== '')
               Filtered window:
@@ -261,7 +258,7 @@
             <span class="text-[11px] font-semibold text-[#6E716A]">Web Entries / Users</span>
             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Live</span>
           </div>
-          <p class="text-3xl font-serif-display font-bold text-[#1C1C1B]">{{ $entryCount }}</p>
+          <p class="text-3xl font-bold text-[#1C1C1B]">{{ $entryCount }}</p>
           <p class="text-[11px] text-[#6E716A] mt-1">Matching accounts &amp; portal entries</p>
         </div>
 
@@ -271,7 +268,7 @@
             <span class="text-[11px] font-semibold text-[#6E716A]">Total Patients</span>
             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Registry</span>
           </div>
-          <p class="text-3xl font-serif-display font-bold text-[#1C1C1B]">{{ $patientCount }}</p>
+          <p class="text-3xl font-bold text-[#1C1C1B]">{{ $patientCount }}</p>
           <p class="text-[11px] text-[#6E716A] mt-1">Registered patient records</p>
         </div>
 
@@ -281,7 +278,7 @@
             <span class="text-[11px] font-semibold text-[#6E716A]">Active Appointments</span>
             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Queue</span>
           </div>
-          <p class="text-3xl font-serif-display font-bold text-[#1C1C1B]">{{ $appointmentCount }}</p>
+          <p class="text-3xl font-bold text-[#1C1C1B]">{{ $appointmentCount }}</p>
           <p class="text-[11px] text-[#6E716A] mt-1">Scheduled clinic appointments</p>
         </div>
 
@@ -291,7 +288,7 @@
             <span class="text-[11px] font-semibold text-[#6E716A]">Active Bed Assignments</span>
             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Inpatient</span>
           </div>
-          <p class="text-3xl font-serif-display font-bold text-[#1C1C1B]">{{ $bedCount }}</p>
+          <p class="text-3xl font-bold text-[#1C1C1B]">{{ $bedCount }}</p>
           <p class="text-[11px] text-[#6E716A] mt-1">Currently occupied beds</p>
         </div>
       </div>
@@ -301,7 +298,7 @@
         <div class="bg-white p-4 rounded-xl border border-[#E6E4DD] flex items-center justify-between">
           <div>
             <p class="text-[11px] font-semibold text-[#6E716A]">Completed Visits</p>
-            <p class="text-2xl font-serif-display font-bold text-[#1C1C1B] mt-0.5">{{ $completedCount }}</p>
+            <p class="text-2xl font-bold text-[#1C1C1B] mt-0.5">{{ $completedCount }}</p>
           </div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E]">Completed</span>
         </div>
@@ -309,7 +306,7 @@
         <div class="bg-white p-4 rounded-xl border border-[#E6E4DD] flex items-center justify-between">
           <div>
             <p class="text-[11px] font-semibold text-[#6E716A]">Pending / Scheduled</p>
-            <p class="text-2xl font-serif-display font-bold text-[#1C1C1B] mt-0.5">{{ $pendingCount }}</p>
+            <p class="text-2xl font-bold text-[#1C1C1B] mt-0.5">{{ $pendingCount }}</p>
           </div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F3F1EA] text-[#1C1C1B]">In Queue</span>
         </div>
@@ -317,7 +314,7 @@
         <div class="bg-white p-4 rounded-xl border border-[#E6E4DD] flex items-center justify-between">
           <div>
             <p class="text-[11px] font-semibold text-[#6E716A]">Cancelled Visits</p>
-            <p class="text-2xl font-serif-display font-bold text-[#1C1C1B] mt-0.5">{{ $cancelledCount }}</p>
+            <p class="text-2xl font-bold text-[#1C1C1B] mt-0.5">{{ $cancelledCount }}</p>
           </div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F9EAEA] text-[#8B2626]">Cancelled</span>
         </div>

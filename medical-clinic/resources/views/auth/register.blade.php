@@ -8,7 +8,7 @@
   <!-- HEADING -->
   <div class="mb-6">
     <p class="text-[10px] font-bold tracking-widest uppercase text-[#6E716A] mb-1">New Staff Member</p>
-    <h2 class="text-3xl font-serif-display font-bold text-[#1C1C1B]">Create your staff account</h2>
+    <h2 class="text-3xl font-bold text-[#1C1C1B]">Create your staff account</h2>
     <p class="text-xs text-[#6E716A] mt-1.5">
       Register a staff account to access the clinic workspace.
     </p>

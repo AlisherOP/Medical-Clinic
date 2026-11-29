@@ -34,7 +34,7 @@
   <div class="bg-white p-6 rounded-xl border border-[#E6E4DD] flex flex-wrap items-center justify-between gap-4">
     <div>
       <p class="text-[10px] font-bold tracking-widest uppercase text-[#6E716A] mb-1">Attending Physician Workspace</p>
-      <h2 class="text-3xl font-serif-display font-bold text-[#1C1C1B]">
+      <h2 class="text-3xl font-bold text-[#1C1C1B]">
         Dr. {{ $doctor->user?->full_name ?? 'Doctor' }}
       </h2>
       <p class="text-xs text-[#6E716A] mt-0.5">
@@ -113,7 +113,7 @@
         <span class="text-[11px] font-semibold text-[#6E716A]">My Appointments</span>
         <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">All Time</span>
       </div>
-      <p class="text-3xl font-serif-display font-bold text-[#1C1C1B]">{{ $totalAppointments }}</p>
+      <p class="text-3xl font-bold text-[#1C1C1B]">{{ $totalAppointments }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Visits assigned to your practice</p>
     </div>
 
@@ -122,7 +122,7 @@
         <span class="text-[11px] font-semibold text-[#6E716A]">My Patients</span>
         <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Panel</span>
       </div>
-      <p class="text-3xl font-serif-display font-bold text-[#1C1C1B]">{{ $totalPatients }}</p>
+      <p class="text-3xl font-bold text-[#1C1C1B]">{{ $totalPatients }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Unique patients under your care</p>
     </div>
 
@@ -131,7 +131,7 @@
         <span class="text-[11px] font-semibold text-[#6E716A]">Today's Schedule</span>
         <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F3F1EA] text-[#1C1C1B]">Today</span>
       </div>
-      <p class="text-3xl font-serif-display font-bold text-[#1C1C1B]">{{ $todayAppointments }}</p>
+      <p class="text-3xl font-bold text-[#1C1C1B]">{{ $todayAppointments }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">{{ $upcomingAppointments }} upcoming appointments</p>
     </div>
 
@@ -140,7 +140,7 @@
         <span class="text-[11px] font-semibold text-[#6E716A]">Completed Visits</span>
         <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Done</span>
       </div>
-      <p class="text-3xl font-serif-display font-bold text-[#14241E]">{{ $completedAppointments }}</p>
+      <p class="text-3xl font-bold text-[#14241E]">{{ $completedAppointments }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Consultations completed</p>
     </div>
   </div>
@@ -150,7 +150,7 @@
     <div class="bg-white p-4 rounded-xl border border-[#E6E4DD] flex items-center justify-between">
       <div>
         <p class="text-[11px] font-semibold text-[#6E716A]">Scheduled / Waiting</p>
-        <p class="text-2xl font-serif-display font-bold text-[#1C1C1B] mt-0.5">{{ $pendingAppointments }}</p>
+        <p class="text-2xl font-bold text-[#1C1C1B] mt-0.5">{{ $pendingAppointments }}</p>
       </div>
       <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FDF6B2] text-[#723B13]">Queue</span>
     </div>
@@ -158,7 +158,7 @@
     <div class="bg-white p-4 rounded-xl border border-[#E6E4DD] flex items-center justify-between">
       <div>
         <p class="text-[11px] font-semibold text-[#6E716A]">In Consultation</p>
-        <p class="text-2xl font-serif-display font-bold text-[#1C1C1B] mt-0.5">{{ $inProgressAppointments }}</p>
+        <p class="text-2xl font-bold text-[#1C1C1B] mt-0.5">{{ $inProgressAppointments }}</p>
       </div>
       <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E]">Active</span>
     </div>
@@ -166,7 +166,7 @@
     <div class="bg-white p-4 rounded-xl border border-[#E6E4DD] flex items-center justify-between">
       <div>
         <p class="text-[11px] font-semibold text-[#6E716A]">Cancelled Visits</p>
-        <p class="text-2xl font-serif-display font-bold text-[#1C1C1B] mt-0.5">{{ $cancelledAppointments }}</p>
+        <p class="text-2xl font-bold text-[#1C1C1B] mt-0.5">{{ $cancelledAppointments }}</p>
       </div>
       <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F9EAEA] text-[#8B2626]">Cancelled</span>
     </div>

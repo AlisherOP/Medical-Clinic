@@ -8,7 +8,7 @@
   <!-- HEADING -->
   <div class="mb-6">
     <p class="text-[10px] font-bold tracking-widest uppercase text-[#6E716A] mb-1">Clinic Staff Access</p>
-    <h2 class="text-3xl font-serif-display font-bold text-[#1C1C1B]">Welcome back</h2>
+    <h2 class="text-3xl font-bold text-[#1C1C1B]">Welcome back</h2>
     <p class="text-xs text-[#6E716A] mt-1.5">
       Log in with your clinic account to continue into the workspace.
     </p>

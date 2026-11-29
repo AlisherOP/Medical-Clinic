@@ -10,16 +10,13 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background-color: #F9F8F4;
       color: #1C1C1B;
-    }
-    .font-serif-display {
-      font-family: 'Cormorant Garamond', Georgia, serif;
     }
     /* Subtle custom scrollbars */
     ::-webkit-scrollbar {
@@ -49,7 +46,7 @@
       <div class="space-y-10">
         <!-- Brand Header -->
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-lg bg-[#E6E4DD] text-[#14241E] flex items-center justify-center font-serif-display font-bold text-2xl">
+          <div class="w-10 h-10 rounded-lg bg-[#E6E4DD] text-[#14241E] flex items-center justify-center font-bold text-2xl">
             Q
           </div>
           <div>
@@ -61,7 +58,7 @@
         <!-- Positioning Copy -->
         <div class="space-y-3">
           <p class="text-[10px] font-bold tracking-widest uppercase text-[#A3A89E]">Medical Clinic Hospital System</p>
-          <h2 class="text-4xl font-serif-display font-bold leading-tight text-white">Precision care,<br>quietly orchestrated.</h2>
+          <h2 class="text-4xl font-bold leading-tight text-white">Precision care,<br>quietly orchestrated.</h2>
           <p class="text-xs text-[#C4C7BE] leading-relaxed max-w-sm">
             Live outpatient queues, surgical theatre telemetry, and clinical audit trails — unified in one calm workspace.
           </p>
@@ -95,7 +92,7 @@
       <!-- TOP BAR -->
       <header class="h-14 bg-white border-b border-[#E6E4DD] px-6 sm:px-8 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5 text-xs font-semibold text-[#1C1C1B]">
-          <span class="lg:hidden w-6 h-6 rounded bg-[#14241E] text-white flex items-center justify-center font-serif-display text-sm">Q</span>
+          <span class="lg:hidden w-6 h-6 rounded bg-[#14241E] text-white flex items-center justify-center text-sm">Q</span>
           <span>@yield('header_title', 'Staff Access')</span>
         </div>
         <div class="flex items-center gap-3">
