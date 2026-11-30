@@ -274,6 +274,7 @@ class AppointmentControllerTest extends TestCase
             ->create([
                 'scheduled_at' => $existingTime,
                 'duration_minutes' => 15,
+                'queue_number' => 1,
                 'status' => 'scheduled',
             ]);
 
@@ -284,6 +285,7 @@ class AppointmentControllerTest extends TestCase
             ->create([
                 'scheduled_at' => now()->addDays(2)->setHour(15)->setMinute(0)->setSecond(0),
                 'duration_minutes' => 15,
+                'queue_number' => 2,
                 'status' => 'scheduled',
             ]);
 

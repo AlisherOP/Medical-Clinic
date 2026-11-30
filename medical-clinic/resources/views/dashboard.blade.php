@@ -62,7 +62,7 @@
           <span>📄</span>
           <span>Reports</span>
         </a>
-        <a href="#entry-log" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="{{ route('users.index') }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
           <span>👥</span>
           <span>Users &amp; Entries</span>
         </a>
@@ -252,15 +252,15 @@
 
       <!-- PRIMARY KPI METRIC CARDS (4 COLUMNS) -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Card 1: Web Entries / Users -->
-        <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
+        <!-- Card 1: Users & Entries -->
+        <a href="{{ route('users.index') }}" class="block bg-white p-5 rounded-xl border border-[#E6E4DD] hover:border-[#14241E] transition group">
           <div class="flex items-center justify-between mb-3">
-            <span class="text-[11px] font-semibold text-[#6E716A]">Web Entries / Users</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Live</span>
+            <span class="text-[11px] font-semibold text-[#6E716A] group-hover:text-[#14241E]">Registered Users</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Open Tab →</span>
           </div>
           <p class="text-3xl font-bold text-[#1C1C1B]">{{ $entryCount }}</p>
-          <p class="text-[11px] text-[#6E716A] mt-1">Matching accounts &amp; portal entries</p>
-        </div>
+          <p class="text-[11px] text-[#6E716A] mt-1">View users &amp; access entries tab</p>
+        </a>
 
         <!-- Card 2: Total Patients -->
         <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
@@ -320,202 +320,94 @@
         </div>
       </div>
 
-      <!-- BOTTOM WORKFLOW SPLIT: WEB ENTRY LOG (2/3) + STATUS & APPOINTMENTS (1/3) -->
-      <div id="entry-log" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      <!-- OPERATIONAL PANELS: SYSTEM STATUS (1/2) & RECENT APPOINTMENTS (1/2) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
-        <!-- Left 2 Columns: Web Entry & Access Log -->
-        <div class="lg:col-span-2 bg-white rounded-xl border border-[#E6E4DD] overflow-hidden">
-          <div class="p-4 border-b border-[#E6E4DD] flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="text-sm font-bold text-[#1C1C1B]">Traffic &amp; Web Entry Log</h3>
-              <p class="text-[11px] text-[#6E716A]">Users who registered or entered the web system</p>
-            </div>
-
-            <!-- Search Input Form -->
-            <form method="GET" action="{{ route('dashboard') }}#entry-log" class="flex items-center gap-2 text-xs">
-              @if($fromVal !== '')
-                <input type="hidden" name="from" value="{{ $fromVal }}">
-              @endif
-              @if($toVal !== '')
-                <input type="hidden" name="to" value="{{ $toVal }}">
-              @endif
-              @if($roleVal !== 'all')
-                <input type="hidden" name="role" value="{{ $roleVal }}">
-              @endif
-              <input
-                type="text"
-                name="search"
-                value="{{ $searchVal }}"
-                placeholder="Search name or email..."
-                class="px-3 py-1.5 rounded-lg bg-[#F9F8F4] border border-[#E6E4DD] text-[#1C1C1B] outline-none focus:border-[#14241E]"
-              >
-              <button
-                type="submit"
-                class="px-3 py-1.5 rounded-lg bg-[#14241E] text-white font-semibold hover:bg-[#1E352C] transition"
-              >
-                Search
-              </button>
-            </form>
+        <!-- System & Clinic Status -->
+        <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
+          <div class="border-b border-[#E6E4DD] pb-3">
+            <h3 class="text-sm font-bold text-[#1C1C1B]">System &amp; Clinic Status</h3>
+            <p class="text-[11px] text-[#6E716A]">Live operational summary</p>
           </div>
 
-          <!-- Role Filter Tabs -->
-          <div class="px-4 py-2.5 bg-[#F9F8F4] border-b border-[#E6E4DD] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-1.5">
-              @php
-                $baseQuery = array_filter([
-                  'from' => $fromVal ?: null,
-                  'to' => $toVal ?: null,
-                  'search' => $searchVal ?: null,
-                ]);
-              @endphp
-              <a
-                href="{{ route('dashboard') . ($baseQuery ? '?' . http_build_query($baseQuery) : '') }}#entry-log"
-                class="px-3 py-1 rounded-md font-semibold transition {{ $roleVal === 'all' ? 'bg-[#14241E] text-white' : 'text-[#6E716A] hover:bg-white' }}"
-              >
-                All Entries
-              </a>
-              <a
-                href="{{ route('dashboard') . '?' . http_build_query(array_merge($baseQuery, ['role' => 'staff'])) }}#entry-log"
-                class="px-3 py-1 rounded-md font-semibold transition {{ $roleVal === 'staff' ? 'bg-[#14241E] text-white' : 'text-[#6E716A] hover:bg-white' }}"
-              >
-                Clinical Staff
-              </a>
-              <a
-                href="{{ route('dashboard') . '?' . http_build_query(array_merge($baseQuery, ['role' => 'patient'])) }}#entry-log"
-                class="px-3 py-1 rounded-md font-semibold transition {{ $roleVal === 'patient' ? 'bg-[#14241E] text-white' : 'text-[#6E716A] hover:bg-white' }}"
-              >
-                Patients
-              </a>
+          <div class="space-y-3 text-xs">
+            <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
+              <span class="font-medium text-[#1C1C1B]">Database Status</span>
+              <span class="px-2 py-0.5 rounded bg-[#EEF2EC] text-[#14241E] font-semibold text-[11px]">Connected</span>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E]">
-              {{ $entryCount }} Total
-            </span>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-[#F9F8F4] text-[#6E716A] font-semibold border-b border-[#E6E4DD]">
-                <tr>
-                  <th class="p-3.5">User &amp; Email</th>
-                  <th class="p-3.5">Role &amp; Entry Time</th>
-                  <th class="p-3.5">Source / IP</th>
-                  <th class="p-3.5">Initials</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-[#E6E4DD]">
-                @forelse($entries ?? [] as $entryUser)
-                  @php
-                    $session = $sessionsMap[$entryUser->id] ?? null;
-                    $enteredAt = ($session && !empty($session->last_activity))
-                        ? \Carbon\Carbon::createFromTimestamp($session->last_activity)->diffForHumans()
-                        : ($entryUser->created_at?->diffForHumans() ?? 'Recently');
-                    $displayName = $entryUser->full_name
-                        ?? trim(($entryUser->first_name ?? '') . ' ' . ($entryUser->last_name ?? ''))
-                        ?: ($entryUser->name ?? 'User #' . $entryUser->id);
-                    $initials = strtoupper(
-                        mb_substr($entryUser->first_name ?? $displayName, 0, 1) .
-                        mb_substr($entryUser->last_name ?? '', 0, 1)
-                    ) ?: 'U';
-                  @endphp
-                  <tr class="hover:bg-[#F9F8F4] transition">
-                    <td class="p-3.5">
-                      <p class="font-bold text-[#1C1C1B]">{{ $displayName }}</p>
-                      <p class="text-[11px] text-[#6E716A]">{{ $entryUser->email }}</p>
-                    </td>
-                    <td class="p-3.5">
-                      <p class="font-medium text-[#1C1C1B] capitalize">{{ str_replace('_', ' ', $entryUser->role ?? 'user') }}</p>
-                      <p class="text-[11px] text-[#6E716A]">Entered {{ $enteredAt }}</p>
-                    </td>
-                    <td class="p-3.5">
-                      <span class="px-2.5 py-1 rounded bg-[#EEF2EC] text-[#14241E] font-semibold text-[11px]">
-                        {{ $session->ip_address ?? 'Web Portal' }}
-                      </span>
-                    </td>
-                    <td class="p-3.5">
-                      <div class="w-7 h-7 rounded-full bg-[#14241E] text-white flex items-center justify-center font-bold text-[10px]">
-                        {{ $initials }}
-                      </div>
-                    </td>
-                  </tr>
-                @empty
-                  <tr>
-                    <td colspan="4" class="p-6 text-center text-[#6E716A]">No web entry records found for the selected criteria.</td>
-                  </tr>
-                @endforelse
-              </tbody>
-            </table>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
+              <span class="font-medium text-[#1C1C1B]">Active Appointments</span>
+              <span class="font-bold text-[#1C1C1B]">{{ $appointmentCount }}</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
+              <span class="font-medium text-[#1C1C1B]">Assigned Beds</span>
+              <span class="font-bold text-[#1C1C1B]">{{ $bedCount }}</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
+              <span class="font-medium text-[#1C1C1B]">Completion Rate</span>
+              <span class="font-bold text-[#14241E]">
+                {{ $appointmentCount > 0 ? round(($completedCount / $appointmentCount) * 100) . '%' : '0%' }}
+              </span>
+            </div>
           </div>
         </div>
 
-        <!-- Right Column: Clinic & System Status + Recent Appointments -->
-        <div class="space-y-6">
-          <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
-            <div class="border-b border-[#E6E4DD] pb-3">
-              <h3 class="text-sm font-bold text-[#1C1C1B]">System &amp; Clinic Status</h3>
-              <p class="text-[11px] text-[#6E716A]">Live operational summary</p>
+        <!-- Recent Appointments Snapshot -->
+        <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
+          <div class="flex items-center justify-between border-b border-[#E6E4DD] pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-[#1C1C1B]">Recent Appointments</h3>
+              <p class="text-[11px] text-[#6E716A]">Latest active &amp; scheduled visits</p>
             </div>
-
-            <div class="space-y-3 text-xs">
-              <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
-                <span class="font-medium text-[#1C1C1B]">Database Status</span>
-                <span class="px-2 py-0.5 rounded bg-[#EEF2EC] text-[#14241E] font-semibold text-[11px]">Connected</span>
-              </div>
-              <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
-                <span class="font-medium text-[#1C1C1B]">Active Appointments</span>
-                <span class="font-bold text-[#1C1C1B]">{{ $appointmentCount }}</span>
-              </div>
-              <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
-                <span class="font-medium text-[#1C1C1B]">Assigned Beds</span>
-                <span class="font-bold text-[#1C1C1B]">{{ $bedCount }}</span>
-              </div>
-              <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
-                <span class="font-medium text-[#1C1C1B]">Completion Rate</span>
-                <span class="font-bold text-[#14241E]">
-                  {{ $appointmentCount > 0 ? round(($completedCount / $appointmentCount) * 100) . '%' : '0%' }}
-                </span>
-              </div>
-            </div>
+            @if(Route::has('appointments.index'))
+              <a href="{{ route('appointments.index') }}" class="text-[11px] font-semibold text-[#14241E] hover:underline">
+                Live Queue →
+              </a>
+            @endif
           </div>
 
-          <!-- Recent Appointments Snapshot -->
-          <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
-            <div class="flex items-center justify-between border-b border-[#E6E4DD] pb-3">
-              <div>
-                <h3 class="text-sm font-bold text-[#1C1C1B]">Recent Appointments</h3>
-                <p class="text-[11px] text-[#6E716A]">Latest active &amp; scheduled visits</p>
-              </div>
-              @if(Route::has('appointments.index'))
-                <a href="{{ route('appointments.index') }}" class="text-[11px] font-semibold text-[#14241E] hover:underline">
-                  View All →
-                </a>
-              @endif
-            </div>
-
-            <div class="space-y-2.5 text-xs">
-              @forelse($upcomingAppointments ?? [] as $appt)
-                @php
-                  $apptTime = $appt->scheduled_at ?? $appt->appointment_date ?? $appt->date ?? $appt->created_at;
-                  $formattedTime = $apptTime ? \Carbon\Carbon::parse($apptTime)->format('M d, H:i') : 'Unscheduled';
-                  $statusLabel = str_replace('_', ' ', $appt->status ?? 'scheduled');
-                @endphp
-                <div class="p-3 rounded-lg bg-[#F9F8F4] flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <p class="font-bold text-[#1C1C1B] truncate">
-                      Appointment #{{ $appt->id }}
-                      @if(!empty($appt->patient_id))
-                        · Patient #{{ $appt->patient_id }}
-                      @endif
-                    </p>
-                    <p class="text-[11px] text-[#6E716A]">{{ $formattedTime }}</p>
-                  </div>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize bg-[#EEF2EC] text-[#14241E] shrink-0">
+          <div class="space-y-2.5 text-xs">
+            @forelse($upcomingAppointments ?? [] as $appt)
+              @php
+                $apptCarbon = $appt->scheduled_at ?? $appt->appointment_date ?? $appt->date ?? $appt->created_at;
+                $carbonObj = $apptCarbon ? \Carbon\Carbon::parse($apptCarbon) : null;
+                $formattedTime = $carbonObj ? $carbonObj->format('M d, H:i') : 'Unscheduled';
+                $apptDate = $carbonObj ? $carbonObj->toDateString() : now()->toDateString();
+                $statusLabel = str_replace('_', ' ', $appt->status ?? 'scheduled');
+                $patientName = $appt->patient?->user?->full_name
+                  ?? ($appt->patient?->user ? trim(($appt->patient->user->first_name ?? '') . ' ' . ($appt->patient->user->last_name ?? '')) : null)
+                  ?: ($appt->patient_id ? 'Patient #' . $appt->patient_id : 'Walk-in');
+                $doctorName = $appt->doctor?->user?->full_name
+                  ? ('Dr. ' . $appt->doctor->user->full_name)
+                  : ($appt->doctor?->user ? 'Dr. ' . trim(($appt->doctor->user->first_name ?? '') . ' ' . ($appt->doctor->user->last_name ?? '')) : null);
+                $statusBg = match(strtolower((string) ($appt->status ?? ''))) {
+                  'in_progress' => 'bg-[#EEF2EC] text-[#14241E]',
+                  'waiting' => 'bg-[#FDF6B2] text-[#723B13]',
+                  'completed' => 'bg-[#EBF5FB] text-[#1B4F72]',
+                  default => 'bg-[#F3F1EA] text-[#1C1C1B]',
+                };
+              @endphp
+              <a
+                href="{{ route('appointments.index', ['date' => $apptDate]) }}"
+                title="View on Queue Board for {{ $apptDate }}"
+                class="block p-3 rounded-lg bg-[#F9F8F4] hover:bg-[#F3F1EA] border border-transparent hover:border-[#DCDAD0] transition group"
+              >
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <p class="font-bold text-[#1C1C1B] truncate group-hover:text-[#14241E]">
+                    {{ $patientName }}
+                  </p>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize {{ $statusBg }} shrink-0">
                     {{ $statusLabel }}
                   </span>
                 </div>
-              @empty
-                <p class="text-[11px] text-[#6E716A] text-center py-3">No active appointments in this window.</p>
-              @endforelse
-            </div>
+                <div class="flex items-center justify-between text-[11px] text-[#6E716A]">
+                  <span>{{ $formattedTime }} @if($doctorName) · {{ $doctorName }} @endif</span>
+                  <span class="font-medium text-[#14241E] opacity-0 group-hover:opacity-100 transition">View on board →</span>
+                </div>
+              </a>
+            @empty
+              <p class="text-[11px] text-[#6E716A] text-center py-3">No active appointments in this window.</p>
+            @endforelse
           </div>
         </div>
 

@@ -17,6 +17,7 @@ class AuthenticationMiddlewareTest extends TestCase
             '/dashboard',
             '/dashboard/export',
             '/doctors',
+            '/users',
             '/appointments',
             '/operations',
         ];

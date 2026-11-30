@@ -55,45 +55,13 @@ class DashboardController extends Controller
             return $query;
         };
 
-        // Users / Web Entries query (supports date range + search + role filter)
-        $entriesQuery = User::query()->latest();
+        // Total users count
+        $usersCountQuery = User::query();
         if ($hasDateFilter) {
-            $applyDateRange($entriesQuery, 'created_at');
+            $applyDateRange($usersCountQuery, 'created_at');
         }
-
-        if ($searchInput !== '') {
-            $entriesQuery->where(function ($q) use ($searchInput) {
-                $like = '%' . $searchInput . '%';
-                if (Schema::hasColumn('users', 'full_name')) {
-                    $q->orWhere('full_name', 'like', $like);
-                }
-                if (Schema::hasColumn('users', 'first_name')) {
-                    $q->orWhere('first_name', 'like', $like);
-                }
-                if (Schema::hasColumn('users', 'last_name')) {
-                    $q->orWhere('last_name', 'like', $like);
-                }
-                if (Schema::hasColumn('users', 'name')) {
-                    $q->orWhere('name', 'like', $like);
-                }
-                if (Schema::hasColumn('users', 'email')) {
-                    $q->orWhere('email', 'like', $like);
-                }
-            });
-        }
-
-        if ($roleInput !== '' && $roleInput !== 'all' && Schema::hasColumn('users', 'role')) {
-            if ($roleInput === 'staff') {
-                $entriesQuery->whereIn('role', ['admin', 'doctor', 'nurse', 'receptionist', 'staff']);
-            } elseif ($roleInput === 'patient') {
-                $entriesQuery->where('role', 'patient');
-            } else {
-                $entriesQuery->where('role', $roleInput);
-            }
-        }
-
-        $entries = $entriesQuery->take(15)->get();
-        $totalEntriesCount = (clone $entriesQuery)->reorder()->count();
+        $totalEntriesCount = $usersCountQuery->count();
+        $entries = collect();
 
         // Patients count
         $patientsQuery = Patient::query();
@@ -140,7 +108,7 @@ class DashboardController extends Controller
         // Recent / Upcoming Appointments snapshot (up to 5)
         $upcomingAppointments = collect();
         if (Schema::hasTable('appointments')) {
-            $recentApptsQuery = Appointment::query();
+            $recentApptsQuery = Appointment::query()->with(['patient.user', 'doctor.user']);
             if ($hasDateFilter && $appointmentDateCol) {
                 $applyDateRange($recentApptsQuery, $appointmentDateCol);
             }
@@ -215,7 +183,7 @@ class DashboardController extends Controller
 
         if ($searchInput !== '') {
             $entriesQuery->where(function ($q) use ($searchInput) {
-                $like = '%' . $searchInput . '%';
+                $like = '%'.$searchInput.'%';
                 foreach (['full_name', 'first_name', 'last_name', 'name', 'email'] as $col) {
                     if (Schema::hasColumn('users', $col)) {
                         $q->orWhere($col, 'like', $like);
@@ -235,22 +203,22 @@ class DashboardController extends Controller
         }
 
         $entries = $entriesQuery->get();
-        $filename = 'qms-dashboard-report-' . now()->format('Y-m-d_His') . '.csv';
+        $filename = 'qms-dashboard-report-'.now()->format('Y-m-d_His').'.csv';
 
         return response()->streamDownload(function () use ($entries, $fromInput, $toInput, $roleInput) {
             $handle = fopen('php://output', 'w');
 
             fputcsv($handle, ['QMS Clinical Operations Report']);
             fputcsv($handle, ['Generated At', now()->toDateTimeString()]);
-            fputcsv($handle, ['Date Window', ($fromInput ?: 'All') . ' to ' . ($toInput ?: 'Present')]);
+            fputcsv($handle, ['Date Window', ($fromInput ?: 'All').' to '.($toInput ?: 'Present')]);
             fputcsv($handle, ['Role Filter', strtoupper($roleInput ?: 'all')]);
             fputcsv($handle, []);
             fputcsv($handle, ['ID', 'Name', 'Email', 'Role', 'Registered At']);
 
             foreach ($entries as $user) {
                 $name = $user->full_name
-                    ?? trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? ''))
-                    ?: ($user->name ?? 'User #' . $user->id);
+                    ?? trim(($user->first_name ?? '').' '.($user->last_name ?? ''))
+                    ?: ($user->name ?? 'User #'.$user->id);
 
                 fputcsv($handle, [
                     $user->id,

@@ -83,7 +83,7 @@
           <span>📄</span>
           <span>Reports</span>
         </a>
-        <a href="{{ route('dashboard') }}#entry-log" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="{{ route('users.index') }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg transition {{ request()->routeIs('users.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white' }}">
           <span>👥</span>
           <span>Users &amp; Entries</span>
         </a>
