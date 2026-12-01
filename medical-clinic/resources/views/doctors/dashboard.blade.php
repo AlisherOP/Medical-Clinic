@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'My Clinical Workspace | QMS Clinical')
+@section('title', $isOwnWorkspace ? 'My Clinical Workspace | QMS Clinical' : 'Doctor Statistics | QMS Clinical')
 
-@section('header_title', 'Doctors')
+@section('header_title', $isOwnWorkspace ? 'Doctors' : 'Doctor Statistics')
 
 @section('content')
   @php
@@ -15,10 +15,10 @@
       'to' => $toVal ?: null,
       'search' => $searchVal ?: null,
     ]);
-    $tabUrl = function (string $status) use ($baseQuery): string {
+    $tabUrl = function (string $status) use ($baseQuery, $workspaceUrl): string {
       $query = $status === 'all' ? $baseQuery : array_merge($baseQuery, ['status' => $status]);
 
-      return route('doctors.index') . ($query ? '?' . http_build_query($query) : '');
+      return $workspaceUrl . ($query ? '?' . http_build_query($query) : '');
     };
     $statusTabs = [
       'all' => 'All Visits',
@@ -48,7 +48,7 @@
       </p>
     </div>
 
-    <form method="GET" action="{{ route('doctors.index') }}" class="flex flex-wrap items-center gap-2 text-xs">
+    <form method="GET" action="{{ $workspaceUrl }}" class="flex flex-wrap items-center gap-2 text-xs">
       @if($statusVal !== 'all')
         <input type="hidden" name="status" value="{{ $statusVal }}">
       @endif
@@ -84,15 +84,15 @@
     <div class="flex items-center gap-3">
       <div class="w-9 h-9 rounded-lg bg-[#14241E] text-white flex items-center justify-center text-sm">🩺</div>
       <div>
-        <p class="text-xs font-bold text-[#1C1C1B]">Your Patient Panel</p>
+        <p class="text-xs font-bold text-[#1C1C1B]">{{ $isOwnWorkspace ? 'Your Patient Panel' : 'Doctor Patient Panel' }}</p>
         <p class="text-[11px] text-[#6E716A]">
-          {{ $totalAppointments }} appointments and {{ $totalPatients }} patients linked to your practice.
+          {{ $totalAppointments }} appointments and {{ $totalPatients }} patients linked to {{ $isOwnWorkspace ? 'your' : 'this' }} practice.
         </p>
       </div>
     </div>
     <div class="flex items-center gap-2 text-xs">
       <a
-        href="{{ route('doctors.index') }}"
+        href="{{ $workspaceUrl }}"
         class="px-3.5 py-2 rounded-lg bg-white border border-[#E6E4DD] font-semibold text-[#1C1C1B] hover:bg-[#F9F8F4] transition"
       >
         Reset Filter
@@ -110,7 +110,7 @@
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
       <div class="flex items-center justify-between mb-3">
-        <span class="text-[11px] font-semibold text-[#6E716A]">My Appointments</span>
+        <span class="text-[11px] font-semibold text-[#6E716A]">{{ $isOwnWorkspace ? 'My Appointments' : 'Appointments' }}</span>
         <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">All Time</span>
       </div>
       <p class="text-3xl font-bold text-[#1C1C1B]">{{ $totalAppointments }}</p>
@@ -119,7 +119,7 @@
 
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
       <div class="flex items-center justify-between mb-3">
-        <span class="text-[11px] font-semibold text-[#6E716A]">My Patients</span>
+        <span class="text-[11px] font-semibold text-[#6E716A]">{{ $isOwnWorkspace ? 'My Patients' : 'Patients' }}</span>
         <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Panel</span>
       </div>
       <p class="text-3xl font-bold text-[#1C1C1B]">{{ $totalPatients }}</p>
@@ -176,11 +176,11 @@
   <div class="bg-white rounded-xl border border-[#E6E4DD] overflow-hidden">
     <div class="p-4 border-b border-[#E6E4DD] flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h3 class="text-sm font-bold text-[#1C1C1B]">My Appointments</h3>
-        <p class="text-[11px] text-[#6E716A]">Every visit assigned to you, newest first</p>
+        <h3 class="text-sm font-bold text-[#1C1C1B]">{{ $isOwnWorkspace ? 'My Appointments' : 'Appointments' }}</h3>
+        <p class="text-[11px] text-[#6E716A]">Every visit assigned to {{ $isOwnWorkspace ? 'you' : 'this doctor' }}, newest first</p>
       </div>
 
-      <form method="GET" action="{{ route('doctors.index') }}" class="flex items-center gap-2 text-xs">
+      <form method="GET" action="{{ $workspaceUrl }}" class="flex items-center gap-2 text-xs">
         @if($fromVal !== '')
           <input type="hidden" name="from" value="{{ $fromVal }}">
         @endif
@@ -302,8 +302,8 @@
   <div id="patients" class="bg-white rounded-xl border border-[#E6E4DD] overflow-hidden">
     <div class="p-4 border-b border-[#E6E4DD] flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h3 class="text-sm font-bold text-[#1C1C1B]">My Patients</h3>
-        <p class="text-[11px] text-[#6E716A]">Patients who have had at least one appointment with you</p>
+        <h3 class="text-sm font-bold text-[#1C1C1B]">{{ $isOwnWorkspace ? 'My Patients' : 'Patients' }}</h3>
+        <p class="text-[11px] text-[#6E716A]">Patients who have had at least one appointment with {{ $isOwnWorkspace ? 'you' : 'this doctor' }}</p>
       </div>
       <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E]">
         {{ $patients->count() }} Patients

@@ -14,7 +14,7 @@ use Illuminate\View\View;
 class DoctorController extends Controller
 {
     /**
-     * Show the signed-in doctor's workspace, or the clinic-wide doctor directory for other staff.
+     * Show the signed-in doctor's workspace, or the clinic-wide doctor directory to admins.
      */
     public function index(Request $request): View
     {
@@ -27,13 +27,36 @@ class DoctorController extends Controller
             return $this->doctorWorkspace($request, $doctor);
         }
 
+        abort_unless($user?->canViewDoctorsDirectory(), 403);
+
         return $this->clinicDirectory();
+    }
+
+    /**
+     * Show a specific doctor's workspace statistics to admins or the doctor themselves.
+     */
+    public function show(Request $request, Doctor $doctor): View
+    {
+        $user = $request->user();
+
+        abort_unless(
+            $user && ($user->canViewDoctorsDirectory() || $doctor->user_id === $user->id),
+            403
+        );
+
+        $doctor->loadMissing(['user', 'department']);
+
+        return $this->doctorWorkspace(
+            $request,
+            $doctor,
+            isOwnWorkspace: $doctor->user_id === $user->id
+        );
     }
 
     /**
      * Doctor workspace with their own appointments and patient panel.
      */
-    private function doctorWorkspace(Request $request, Doctor $doctor): View
+    private function doctorWorkspace(Request $request, Doctor $doctor, bool $isOwnWorkspace = true): View
     {
         $fromInput = $request->input('from');
         $toInput = $request->input('to');
@@ -106,6 +129,10 @@ class DoctorController extends Controller
 
         return view('doctors.dashboard', [
             'doctor' => $doctor,
+            'isOwnWorkspace' => $isOwnWorkspace,
+            'workspaceUrl' => $isOwnWorkspace
+                ? route('doctors.index')
+                : route('doctors.show', $doctor),
             'appointments' => $appointments,
             'patients' => $patients,
             'patientVisits' => $patientVisits,

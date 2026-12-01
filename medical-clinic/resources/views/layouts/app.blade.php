@@ -59,10 +59,12 @@
           <span>⊞</span>
           <span>Dashboard</span>
         </a>
-        <a href="{{ route('doctors.index') }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('doctors.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
-          <span>🩺</span>
-          <span>Doctors</span>
-        </a>
+        @if(auth()->user()?->canAccessDoctorsSection())
+          <a href="{{ route('doctors.index') }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('doctors.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
+            <span>🩺</span>
+            <span>Doctors</span>
+          </a>
+        @endif
         <a href="{{ route('dashboard') }}#services" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
           <span>📋</span>
           <span>Services</span>
@@ -131,13 +133,6 @@
       </div>
       <div class="flex items-center gap-3">
         @yield('header_actions')
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E] border border-[#D4DDD0]">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-          Live Sync Active
-        </span>
-        <span class="px-3 py-1 rounded-md text-[11px] font-semibold bg-[#14241E] text-white">
-          English
-        </span>
       </div>
     </header>
 

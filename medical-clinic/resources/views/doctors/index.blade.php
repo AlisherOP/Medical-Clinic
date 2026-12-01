@@ -101,7 +101,7 @@
             <th class="p-3.5">Appointments</th>
             <th class="p-3.5">Patients</th>
             <th class="p-3.5">Consultation Fee</th>
-            <th class="p-3.5 text-right">Queue</th>
+            <th class="p-3.5 text-right">Actions</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-[#E6E4DD]">
@@ -136,7 +136,7 @@
               </td>
               <td class="p-3.5 text-right">
                 <a
-                  href="{{ route('appointments.index', ['doctor_id' => $doctor->id]) }}"
+                  href="{{ route('doctors.show', $doctor) }}"
                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#14241E] text-white hover:bg-[#1E352C] transition"
                 >
                   Open

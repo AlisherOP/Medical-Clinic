@@ -96,10 +96,6 @@
           <span>@yield('header_title', 'Staff Access')</span>
         </div>
         <div class="flex items-center gap-3">
-          <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E] border border-[#D4DDD0]">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-            Live Sync Active
-          </span>
           <button
             type="button"
             onclick="history.back()"

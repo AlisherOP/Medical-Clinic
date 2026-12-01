@@ -38,10 +38,12 @@
           <span>⊞</span>
           <span>Dashboard</span>
         </a>
-        <a href="{{ Route::has('doctors.index') ? route('doctors.index') : '#doctors' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
-          <span>🩺</span>
-          <span>Doctors</span>
-        </a>
+        @if(auth()->user()?->canAccessDoctorsSection())
+          <a href="{{ Route::has('doctors.index') ? route('doctors.index') : '#doctors' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+            <span>🩺</span>
+            <span>Doctors</span>
+          </a>
+        @endif
         <a href="{{ Route::has('services.index') ? route('services.index') : '#services' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
           <span>📋</span>
           <span>Services</span>
@@ -103,15 +105,6 @@
     <!-- TOP BAR -->
     <header class="h-14 bg-white border-b border-[#E6E4DD] px-8 flex items-center justify-between shrink-0">
       <span class="text-xs font-semibold text-[#1C1C1B]">Dashboard</span>
-      <div class="flex items-center gap-3">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E] border border-[#D4DDD0]">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-          Live
-        </span>
-        <span class="px-3 py-1 rounded-md text-[11px] font-semibold bg-[#14241E] text-white">
-          English
-        </span>
-      </div>
     </header>
 
     <!-- SCROLLABLE DASHBOARD BODY -->

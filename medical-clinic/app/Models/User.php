@@ -78,6 +78,33 @@ class User extends Authenticatable
         return in_array($this->role, $roles, true);
     }
 
+    /**
+     * Determine whether the user may open the clinic-wide Doctors Directory.
+     */
+    public function canViewDoctorsDirectory(): bool
+    {
+        if ($this->hasRole('admin')) {
+            return true;
+        }
+
+        $allowedNames = [
+            'alisher lead',
+            'alisher / lead',
+            'aslan rahmatuloev',
+            'aslan rahmatulloev',
+        ];
+
+        return in_array(mb_strtolower(trim($this->full_name)), $allowedNames, true);
+    }
+
+    /**
+     * Determine whether the user may open the Doctors section of the app.
+     */
+    public function canAccessDoctorsSection(): bool
+    {
+        return $this->canViewDoctorsDirectory() || $this->hasRole('doctor');
+    }
+
     public function getFullNameAttribute(): string
     {
         return "{$this->first_name} {$this->last_name}";
