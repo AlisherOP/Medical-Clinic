@@ -125,12 +125,29 @@
         $cancelledCount = $cancelledAppointments ?? 0;
         $pendingCount = $pendingAppointments ?? 0;
         $bedCount = $activeBeds ?? 0;
-        $sessionsMap = $latestSessions ?? collect();
         $fromVal = $filters['from'] ?? request('from', '');
         $toVal = $filters['to'] ?? request('to', '');
         $searchVal = $filters['search'] ?? request('search', '');
         $roleVal = $filters['role'] ?? request('role', 'all');
         $isFiltered = $filters['active'] ?? ($fromVal !== '' || $toVal !== '' || $searchVal !== '' || $roleVal !== 'all');
+
+        $trafficMap = $trafficVolume ?? [
+          '9:00' => 0, '10:00' => 0, '11:00' => 0, '12:00' => 0,
+          '13:00' => 0, '15:00' => 0, '16:00' => 0, '17:00' => 0, '19:00' => 0,
+        ];
+        $maxTraffic = max(1, max($trafficMap));
+
+        $statusBars = $patientStatusBreakdown ?? [
+          'Complete' => $completedCount,
+          'Waiting' => $pendingCount,
+          'In Room' => 0,
+          'No-show' => 0,
+          'Cancelled' => $cancelledCount,
+        ];
+        $totalStatusCount = max(1, array_sum($statusBars));
+
+        $scheduledSourceCount = $sourceBreakdown['appointments'] ?? $appointmentCount;
+        $walkInSourceCount = $sourceBreakdown['walk_ins'] ?? 0;
       @endphp
 
       <!-- LIVE BROADCAST NOTICE BANNER -->
@@ -320,135 +337,101 @@
         </div>
       </div>
 
-      <!-- BOTTOM WORKFLOW SPLIT: WEB ENTRY LOG (2/3) + STATUS & APPOINTMENTS (1/3) -->
+      <!-- BOTTOM WORKFLOW SPLIT: TRAFFIC VOLUME (2/3) + PATIENT STATUS, SOURCE & CLINIC SUMMARY (1/3) -->
       <div id="entry-log" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
-        <!-- Left 2 Columns: Web Entry & Access Log -->
-        <div class="lg:col-span-2 bg-white rounded-xl border border-[#E6E4DD] overflow-hidden">
-          <div class="p-4 border-b border-[#E6E4DD] flex flex-wrap items-center justify-between gap-3">
+        <!-- Left 2 Columns: Traffic Volume -->
+        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-[#E6E4DD] flex flex-col justify-between min-h-[420px]">
+          <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-sm font-bold text-[#1C1C1B]">Traffic &amp; Web Entry Log</h3>
-              <p class="text-[11px] text-[#6E716A]">Users who registered or entered the web system</p>
+              <h3 class="text-base font-bold text-[#1C1C1B]">Traffic Volume</h3>
+              <p class="text-[11px] text-[#6E716A] mt-0.5">Hourly clinic appointment &amp; visit flow</p>
             </div>
-
-            <!-- Search Input Form -->
-            <form method="GET" action="{{ route('dashboard') }}#entry-log" class="flex items-center gap-2 text-xs">
-              @if($fromVal !== '')
-                <input type="hidden" name="from" value="{{ $fromVal }}">
-              @endif
-              @if($toVal !== '')
-                <input type="hidden" name="to" value="{{ $toVal }}">
-              @endif
-              @if($roleVal !== 'all')
-                <input type="hidden" name="role" value="{{ $roleVal }}">
-              @endif
-              <input
-                type="text"
-                name="search"
-                value="{{ $searchVal }}"
-                placeholder="Search name or email..."
-                class="px-3 py-1.5 rounded-lg bg-[#F9F8F4] border border-[#E6E4DD] text-[#1C1C1B] outline-none focus:border-[#14241E]"
-              >
-              <button
-                type="submit"
-                class="px-3 py-1.5 rounded-lg bg-[#14241E] text-white font-semibold hover:bg-[#1E352C] transition"
-              >
-                Search
-              </button>
-            </form>
-          </div>
-
-          <!-- Role Filter Tabs -->
-          <div class="px-4 py-2.5 bg-[#F9F8F4] border-b border-[#E6E4DD] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-1.5">
-              @php
-                $baseQuery = array_filter([
-                  'from' => $fromVal ?: null,
-                  'to' => $toVal ?: null,
-                  'search' => $searchVal ?: null,
-                ]);
-              @endphp
-              <a
-                href="{{ route('dashboard') . ($baseQuery ? '?' . http_build_query($baseQuery) : '') }}#entry-log"
-                class="px-3 py-1 rounded-md font-semibold transition {{ $roleVal === 'all' ? 'bg-[#14241E] text-white' : 'text-[#6E716A] hover:bg-white' }}"
-              >
-                All Entries
-              </a>
-              <a
-                href="{{ route('dashboard') . '?' . http_build_query(array_merge($baseQuery, ['role' => 'staff'])) }}#entry-log"
-                class="px-3 py-1 rounded-md font-semibold transition {{ $roleVal === 'staff' ? 'bg-[#14241E] text-white' : 'text-[#6E716A] hover:bg-white' }}"
-              >
-                Clinical Staff
-              </a>
-              <a
-                href="{{ route('dashboard') . '?' . http_build_query(array_merge($baseQuery, ['role' => 'patient'])) }}#entry-log"
-                class="px-3 py-1 rounded-md font-semibold transition {{ $roleVal === 'patient' ? 'bg-[#14241E] text-white' : 'text-[#6E716A] hover:bg-white' }}"
-              >
-                Patients
-              </a>
-            </div>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E]">
-              {{ $entryCount }} Total
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E]">
+              {{ array_sum($trafficMap) }} Visits
             </span>
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-[#F9F8F4] text-[#6E716A] font-semibold border-b border-[#E6E4DD]">
-                <tr>
-                  <th class="p-3.5">User &amp; Email</th>
-                  <th class="p-3.5">Role &amp; Entry Time</th>
-                  <th class="p-3.5">Source / IP</th>
-                  <th class="p-3.5">Initials</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-[#E6E4DD]">
-                @forelse($entries ?? [] as $entryUser)
-                  @php
-                    $session = $sessionsMap[$entryUser->id] ?? null;
-                    $enteredAt = ($session && !empty($session->last_activity))
-                        ? \Carbon\Carbon::createFromTimestamp($session->last_activity)->diffForHumans()
-                        : ($entryUser->created_at?->diffForHumans() ?? 'Recently');
-                    $displayName = $entryUser->full_name
-                        ?? trim(($entryUser->first_name ?? '') . ' ' . ($entryUser->last_name ?? ''))
-                        ?: ($entryUser->name ?? 'User #' . $entryUser->id);
-                    $initials = strtoupper(
-                        mb_substr($entryUser->first_name ?? $displayName, 0, 1) .
-                        mb_substr($entryUser->last_name ?? '', 0, 1)
-                    ) ?: 'U';
-                  @endphp
-                  <tr class="hover:bg-[#F9F8F4] transition">
-                    <td class="p-3.5">
-                      <p class="font-bold text-[#1C1C1B]">{{ $displayName }}</p>
-                      <p class="text-[11px] text-[#6E716A]">{{ $entryUser->email }}</p>
-                    </td>
-                    <td class="p-3.5">
-                      <p class="font-medium text-[#1C1C1B] capitalize">{{ str_replace('_', ' ', $entryUser->role ?? 'user') }}</p>
-                      <p class="text-[11px] text-[#6E716A]">Entered {{ $enteredAt }}</p>
-                    </td>
-                    <td class="p-3.5">
-                      <span class="px-2.5 py-1 rounded bg-[#EEF2EC] text-[#14241E] font-semibold text-[11px]">
-                        {{ $session->ip_address ?? 'Web Portal' }}
-                      </span>
-                    </td>
-                    <td class="p-3.5">
-                      <div class="w-7 h-7 rounded-full bg-[#14241E] text-white flex items-center justify-center font-bold text-[10px]">
-                        {{ $initials }}
-                      </div>
-                    </td>
-                  </tr>
-                @empty
-                  <tr>
-                    <td colspan="4" class="p-6 text-center text-[#6E716A]">No web entry records found for the selected criteria.</td>
-                  </tr>
-                @endforelse
-              </tbody>
-            </table>
+          <div class="mt-8 pt-6 flex-1 flex flex-col justify-end">
+            <div class="grid grid-cols-9 gap-3 items-end h-64 px-2">
+              @foreach($trafficMap as $hourLabel => $count)
+                @php
+                  $heightPercent = $count > 0 ? max(12, round(($count / $maxTraffic) * 100)) : 4;
+                @endphp
+                <div class="flex flex-col items-center justify-end h-full group">
+                  <span class="text-[11px] font-bold text-[#1C1C1B] mb-1.5 {{ $count === 0 ? 'opacity-40' : '' }}">
+                    {{ $count }}
+                  </span>
+                  <div class="w-full max-w-[38px] flex items-end justify-center h-48">
+                    <div
+                      data-bar-height="{{ $heightPercent }}"
+                      title="{{ $hourLabel }} — {{ $count }} visits"
+                      class="w-full rounded-t-md transition-all duration-300 {{ $count > 0 ? 'bg-[#D9534F] group-hover:bg-[#14241E]' : 'bg-[#ECEAE2]' }}"
+                    ></div>
+                  </div>
+                  <div class="w-full border-t border-[#E6E4DD] mt-2 pt-2 text-center">
+                    <span class="text-[11px] font-medium text-[#6E716A]">{{ $hourLabel }}</span>
+                  </div>
+                </div>
+              @endforeach
+            </div>
           </div>
         </div>
 
-        <!-- Right Column: Clinic & System Status + Recent Appointments -->
+        <!-- Right Column: Patient Status + Source + System & Recent Appointments -->
         <div class="space-y-6">
+
+          <!-- Patient Status -->
+          <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
+            <div>
+              <h3 class="text-sm font-bold text-[#1C1C1B]">Patient Status</h3>
+            </div>
+
+            <div class="space-y-3.5 text-xs">
+              @foreach($statusBars as $label => $val)
+                @php
+                  $barPercent = $val > 0 ? min(100, max(8, round(($val / $totalStatusCount) * 100))) : 0;
+                  $barColor = match($label) {
+                    'Complete' => 'bg-emerald-600',
+                    'Waiting' => 'bg-[#E05252]',
+                    'In Room' => 'bg-[#14241E]',
+                    'No-show' => 'bg-amber-500',
+                    'Cancelled' => 'bg-stone-400',
+                    default => 'bg-[#14241E]',
+                  };
+                @endphp
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-semibold text-[#1C1C1B]">{{ $label }}</span>
+                    <span class="font-bold text-[#1C1C1B]">{{ $val }}</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-[#ECEAE2] overflow-hidden">
+                    <div class="h-full rounded-full {{ $barColor }} transition-all duration-300" data-bar-width="{{ $barPercent }}"></div>
+                  </div>
+                </div>
+              @endforeach
+            </div>
+          </div>
+
+          <!-- Source -->
+          <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
+            <div>
+              <h3 class="text-sm font-bold text-[#1C1C1B]">Source</h3>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="p-4 rounded-xl bg-[#FDF2F2] border border-[#F6DADA]">
+                <p class="text-2xl font-bold text-[#D9534F]">{{ $scheduledSourceCount }}</p>
+                <p class="text-[11px] font-semibold text-[#D9534F] mt-1">Appointments</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#F6F6F4] border border-[#E6E4DD]">
+                <p class="text-2xl font-bold text-[#1C1C1B]">{{ $walkInSourceCount }}</p>
+                <p class="text-[11px] font-semibold text-[#6E716A] mt-1">Walk-Ins</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- System & Clinic Status -->
           <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
             <div class="border-b border-[#E6E4DD] pb-3">
               <h3 class="text-sm font-bold text-[#1C1C1B]">System &amp; Clinic Status</h3>
@@ -517,6 +500,7 @@
               @endforelse
             </div>
           </div>
+
         </div>
 
       </div>
@@ -601,6 +585,21 @@
   </div>
 
   <script>
+
+    document.querySelectorAll('[data-bar-height]').forEach((el) => {
+      const pct = Number(el.getAttribute('data-bar-height') || 0);
+      requestAnimationFrame(() => {
+        el.style.height = `${pct}%`;
+      });
+    });
+
+    document.querySelectorAll('[data-bar-width]').forEach((el) => {
+      const pct = Number(el.getAttribute('data-bar-width') || 0);
+      requestAnimationFrame(() => {
+        el.style.width = `${pct}%`;
+      });
+    });
+
     function openBroadcastModal() {
       const modal = document.getElementById('broadcastModal');
       if (!modal) return;
