@@ -125,12 +125,30 @@
         $cancelledCount = $cancelledAppointments ?? 0;
         $pendingCount = $pendingAppointments ?? 0;
         $bedCount = $activeBeds ?? 0;
-        $sessionsMap = $latestSessions ?? collect();
         $fromVal = $filters['from'] ?? request('from', '');
         $toVal = $filters['to'] ?? request('to', '');
         $searchVal = $filters['search'] ?? request('search', '');
         $roleVal = $filters['role'] ?? request('role', 'all');
         $isFiltered = $filters['active'] ?? ($fromVal !== '' || $toVal !== '' || $searchVal !== '' || $roleVal !== 'all');
+
+        $trafficMap = $trafficVolume ?? [
+          '9:00' => 0, '10:00' => 0, '11:00' => 0, '12:00' => 0,
+          '13:00' => 0, '14:00' => 0, '15:00' => 0, '16:00' => 0,
+          '17:00' => 0, '18:00' => 0, '19:00' => 0, 'Other' => 0,
+        ];
+        $maxTraffic = max(1, max($trafficMap));
+
+        $statusBars = $patientStatusBreakdown ?? [
+          'Complete' => $completedCount,
+          'Waiting' => $pendingCount,
+          'In Room' => 0,
+          'No-show' => 0,
+          'Cancelled' => $cancelledCount,
+        ];
+        $totalStatusCount = max(1, array_sum($statusBars));
+
+        $scheduledSourceCount = $sourceBreakdown['appointments'] ?? $appointmentCount;
+        $walkInSourceCount = $sourceBreakdown['walk_ins'] ?? 0;
       @endphp
 
       <!-- LIVE BROADCAST NOTICE BANNER -->
@@ -170,7 +188,7 @@
               <span>→</span>
               <strong class="text-[#1C1C1B]">{{ $toVal ?: 'Today' }}</strong>
             @else
-              Real-time clinic performance metrics and system entry activity (All dates)
+              Real-time clinic performance metrics and operational activity (All dates)
             @endif
           </p>
         </div>
@@ -220,9 +238,9 @@
             </p>
             <p class="text-[11px] text-[#6E716A]">
               @if($isFiltered)
-                Showing metrics and web entries matching your active filter criteria.
+                Showing metrics and clinic traffic matching your active filter criteria.
               @else
-                Review live appointments, bed assignments, and web entry activity across the clinic.
+                Review live appointments, bed assignments, and traffic activity across the clinic.
               @endif
             </p>
           </div>
@@ -320,95 +338,188 @@
         </div>
       </div>
 
-      <!-- OPERATIONAL PANELS: SYSTEM STATUS (1/2) & RECENT APPOINTMENTS (1/2) -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <!-- BOTTOM WORKFLOW SPLIT: TRAFFIC VOLUME (2/3) + PATIENT STATUS, SOURCE & CLINIC SUMMARY (1/3) -->
+      <div id="traffic-overview" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
-        <!-- System & Clinic Status -->
-        <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
-          <div class="border-b border-[#E6E4DD] pb-3">
-            <h3 class="text-sm font-bold text-[#1C1C1B]">System &amp; Clinic Status</h3>
-            <p class="text-[11px] text-[#6E716A]">Live operational summary</p>
+        <!-- Left 2 Columns: Traffic Volume -->
+        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-[#E6E4DD] flex flex-col justify-between min-h-[420px]">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-[#1C1C1B]">Traffic Volume</h3>
+              <p class="text-[11px] text-[#6E716A] mt-0.5">Hourly clinic appointment &amp; visit flow</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E]">
+              {{ array_sum($trafficMap) }} Visits
+            </span>
           </div>
 
-          <div class="space-y-3 text-xs">
-            <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
-              <span class="font-medium text-[#1C1C1B]">Database Status</span>
-              <span class="px-2 py-0.5 rounded bg-[#EEF2EC] text-[#14241E] font-semibold text-[11px]">Connected</span>
-            </div>
-            <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
-              <span class="font-medium text-[#1C1C1B]">Active Appointments</span>
-              <span class="font-bold text-[#1C1C1B]">{{ $appointmentCount }}</span>
-            </div>
-            <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
-              <span class="font-medium text-[#1C1C1B]">Assigned Beds</span>
-              <span class="font-bold text-[#1C1C1B]">{{ $bedCount }}</span>
-            </div>
-            <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
-              <span class="font-medium text-[#1C1C1B]">Completion Rate</span>
-              <span class="font-bold text-[#14241E]">
-                {{ $appointmentCount > 0 ? round(($completedCount / $appointmentCount) * 100) . '%' : '0%' }}
-              </span>
+          <div class="mt-8 pt-6 flex-1 flex flex-col justify-end">
+            <div class="grid grid-cols-12 gap-2 items-end h-64 px-1">
+              @foreach($trafficMap as $hourLabel => $count)
+                @php
+                  $heightPercent = $count > 0 ? max(12, round(($count / $maxTraffic) * 100)) : 4;
+                @endphp
+                <div class="flex flex-col items-center justify-end h-full group">
+                  <span class="text-[11px] font-bold text-[#1C1C1B] mb-1.5 {{ $count === 0 ? 'opacity-40' : '' }}">
+                    {{ $count }}
+                  </span>
+                  <div class="w-full max-w-[38px] flex items-end justify-center h-48">
+                    <div
+                      data-bar-height="{{ $heightPercent }}"
+                      title="{{ $hourLabel }} — {{ $count }} visits"
+                      class="w-full rounded-t-md transition-all duration-300 {{ $count > 0 ? 'bg-[#D9534F] group-hover:bg-[#14241E]' : 'bg-[#ECEAE2]' }}"
+                    ></div>
+                  </div>
+                  <div class="w-full border-t border-[#E6E4DD] mt-2 pt-2 text-center">
+                    <span class="text-[11px] font-medium text-[#6E716A]">{{ $hourLabel }}</span>
+                  </div>
+                </div>
+              @endforeach
             </div>
           </div>
         </div>
 
-        <!-- Recent Appointments Snapshot -->
-        <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
-          <div class="flex items-center justify-between border-b border-[#E6E4DD] pb-3">
+        <!-- Right Column: Patient Status + Source + System & Recent Appointments -->
+        <div class="space-y-6">
+
+          <!-- Patient Status -->
+          <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
             <div>
-              <h3 class="text-sm font-bold text-[#1C1C1B]">Recent Appointments</h3>
-              <p class="text-[11px] text-[#6E716A]">Latest active &amp; scheduled visits</p>
+              <h3 class="text-sm font-bold text-[#1C1C1B]">Patient Status</h3>
             </div>
-            @if(Route::has('appointments.index'))
-              <a href="{{ route('appointments.index') }}" class="text-[11px] font-semibold text-[#14241E] hover:underline">
-                Live Queue →
-              </a>
-            @endif
+
+            <div class="space-y-3.5 text-xs">
+              @foreach($statusBars as $label => $val)
+                @php
+                  $barPercent = $val > 0 ? min(100, max(8, round(($val / $totalStatusCount) * 100))) : 0;
+                  $barColor = match($label) {
+                    'Complete' => 'bg-emerald-600',
+                    'Waiting' => 'bg-[#E05252]',
+                    'In Room' => 'bg-[#14241E]',
+                    'No-show' => 'bg-amber-500',
+                    'Cancelled' => 'bg-stone-400',
+                    default => 'bg-[#14241E]',
+                  };
+                @endphp
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-semibold text-[#1C1C1B]">{{ $label }}</span>
+                    <span class="font-bold text-[#1C1C1B]">{{ $val }}</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-[#ECEAE2] overflow-hidden">
+                    <div class="h-full rounded-full {{ $barColor }} transition-all duration-300" data-bar-width="{{ $barPercent }}"></div>
+                  </div>
+                </div>
+              @endforeach
+            </div>
           </div>
 
-          <div class="space-y-2.5 text-xs">
-            @forelse($upcomingAppointments ?? [] as $appt)
-              @php
-                $apptCarbon = $appt->scheduled_at ?? $appt->appointment_date ?? $appt->date ?? $appt->created_at;
-                $carbonObj = $apptCarbon ? \Carbon\Carbon::parse($apptCarbon) : null;
-                $formattedTime = $carbonObj ? $carbonObj->format('M d, H:i') : 'Unscheduled';
-                $apptDate = $carbonObj ? $carbonObj->toDateString() : now()->toDateString();
-                $statusLabel = str_replace('_', ' ', $appt->status ?? 'scheduled');
-                $patientName = $appt->patient?->user?->full_name
-                  ?? ($appt->patient?->user ? trim(($appt->patient->user->first_name ?? '') . ' ' . ($appt->patient->user->last_name ?? '')) : null)
-                  ?: ($appt->patient_id ? 'Patient #' . $appt->patient_id : 'Walk-in');
-                $doctorName = $appt->doctor?->user?->full_name
-                  ? ('Dr. ' . $appt->doctor->user->full_name)
-                  : ($appt->doctor?->user ? 'Dr. ' . trim(($appt->doctor->user->first_name ?? '') . ' ' . ($appt->doctor->user->last_name ?? '')) : null);
-                $statusBg = match(strtolower((string) ($appt->status ?? ''))) {
-                  'in_progress' => 'bg-[#EEF2EC] text-[#14241E]',
-                  'waiting' => 'bg-[#FDF6B2] text-[#723B13]',
-                  'completed' => 'bg-[#EBF5FB] text-[#1B4F72]',
-                  default => 'bg-[#F3F1EA] text-[#1C1C1B]',
-                };
-              @endphp
-              <a
-                href="{{ route('appointments.index', ['date' => $apptDate]) }}"
-                title="View on Queue Board for {{ $apptDate }}"
-                class="block p-3 rounded-lg bg-[#F9F8F4] hover:bg-[#F3F1EA] border border-transparent hover:border-[#DCDAD0] transition group"
-              >
-                <div class="flex items-center justify-between gap-2 mb-1">
-                  <p class="font-bold text-[#1C1C1B] truncate group-hover:text-[#14241E]">
-                    {{ $patientName }}
-                  </p>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize {{ $statusBg }} shrink-0">
-                    {{ $statusLabel }}
-                  </span>
-                </div>
-                <div class="flex items-center justify-between text-[11px] text-[#6E716A]">
-                  <span>{{ $formattedTime }} @if($doctorName) · {{ $doctorName }} @endif</span>
-                  <span class="font-medium text-[#14241E] opacity-0 group-hover:opacity-100 transition">View on board →</span>
-                </div>
-              </a>
-            @empty
-              <p class="text-[11px] text-[#6E716A] text-center py-3">No active appointments in this window.</p>
-            @endforelse
+          <!-- Source -->
+          <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
+            <div>
+              <h3 class="text-sm font-bold text-[#1C1C1B]">Source</h3>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="p-4 rounded-xl bg-[#FDF2F2] border border-[#F6DADA]">
+                <p class="text-2xl font-bold text-[#D9534F]">{{ $scheduledSourceCount }}</p>
+                <p class="text-[11px] font-semibold text-[#D9534F] mt-1">Appointments</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#F6F6F4] border border-[#E6E4DD]">
+                <p class="text-2xl font-bold text-[#1C1C1B]">{{ $walkInSourceCount }}</p>
+                <p class="text-[11px] font-semibold text-[#6E716A] mt-1">Walk-Ins</p>
+              </div>
+            </div>
           </div>
+
+          <!-- System & Clinic Status -->
+          <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
+            <div class="border-b border-[#E6E4DD] pb-3">
+              <h3 class="text-sm font-bold text-[#1C1C1B]">System &amp; Clinic Status</h3>
+              <p class="text-[11px] text-[#6E716A]">Live operational summary</p>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
+                <span class="font-medium text-[#1C1C1B]">Database Status</span>
+                <span class="px-2 py-0.5 rounded bg-[#EEF2EC] text-[#14241E] font-semibold text-[11px]">Connected</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
+                <span class="font-medium text-[#1C1C1B]">Active Appointments</span>
+                <span class="font-bold text-[#1C1C1B]">{{ $appointmentCount }}</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
+                <span class="font-medium text-[#1C1C1B]">Assigned Beds</span>
+                <span class="font-bold text-[#1C1C1B]">{{ $bedCount }}</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-lg bg-[#F9F8F4]">
+                <span class="font-medium text-[#1C1C1B]">Completion Rate</span>
+                <span class="font-bold text-[#14241E]">
+                  {{ $appointmentCount > 0 ? round(($completedCount / $appointmentCount) * 100) . '%' : '0%' }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Appointments Snapshot -->
+          <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
+            <div class="flex items-center justify-between border-b border-[#E6E4DD] pb-3">
+              <div>
+                <h3 class="text-sm font-bold text-[#1C1C1B]">Recent Appointments</h3>
+                <p class="text-[11px] text-[#6E716A]">Latest active &amp; scheduled visits</p>
+              </div>
+              @if(Route::has('appointments.index'))
+                <a href="{{ route('appointments.index') }}" class="text-[11px] font-semibold text-[#14241E] hover:underline">
+                  Live Queue →
+                </a>
+              @endif
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              @forelse($upcomingAppointments ?? [] as $appt)
+                @php
+                  $apptCarbon = $appt->scheduled_at ?? $appt->appointment_date ?? $appt->date ?? $appt->created_at;
+                  $carbonObj = $apptCarbon ? \Carbon\Carbon::parse($apptCarbon) : null;
+                  $formattedTime = $carbonObj ? $carbonObj->format('M d, H:i') : 'Unscheduled';
+                  $apptDate = $carbonObj ? $carbonObj->toDateString() : now()->toDateString();
+                  $statusLabel = str_replace('_', ' ', $appt->status ?? 'scheduled');
+                  $patientName = $appt->patient?->user?->full_name
+                    ?? ($appt->patient?->user ? trim(($appt->patient->user->first_name ?? '') . ' ' . ($appt->patient->user->last_name ?? '')) : null)
+                    ?: ($appt->patient_id ? 'Patient #' . $appt->patient_id : 'Walk-in');
+                  $doctorName = $appt->doctor?->user?->full_name
+                    ? ('Dr. ' . $appt->doctor->user->full_name)
+                    : ($appt->doctor?->user ? 'Dr. ' . trim(($appt->doctor->user->first_name ?? '') . ' ' . ($appt->doctor->user->last_name ?? '')) : null);
+                  $statusBg = match(strtolower((string) ($appt->status ?? ''))) {
+                    'in_progress' => 'bg-[#EEF2EC] text-[#14241E]',
+                    'waiting' => 'bg-[#FDF6B2] text-[#723B13]',
+                    'completed' => 'bg-[#EBF5FB] text-[#1B4F72]',
+                    default => 'bg-[#F3F1EA] text-[#1C1C1B]',
+                  };
+                @endphp
+                <a
+                  href="{{ route('appointments.index', ['date' => $apptDate]) }}"
+                  title="View on Queue Board for {{ $apptDate }}"
+                  class="block p-3 rounded-lg bg-[#F9F8F4] hover:bg-[#F3F1EA] border border-transparent hover:border-[#DCDAD0] transition group"
+                >
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <p class="font-bold text-[#1C1C1B] truncate group-hover:text-[#14241E]">
+                      {{ $patientName }}
+                    </p>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize {{ $statusBg }} shrink-0">
+                      {{ $statusLabel }}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px] text-[#6E716A]">
+                    <span>{{ $formattedTime }} @if($doctorName) · {{ $doctorName }} @endif</span>
+                    <span class="font-medium text-[#14241E] opacity-0 group-hover:opacity-100 transition">View on board →</span>
+                  </div>
+                </a>
+              @empty
+                <p class="text-[11px] text-[#6E716A] text-center py-3">No active appointments in this window.</p>
+              @endforelse
+            </div>
+          </div>
+
         </div>
 
       </div>
@@ -493,6 +604,21 @@
   </div>
 
   <script>
+
+    document.querySelectorAll('[data-bar-height]').forEach((el) => {
+      const pct = Number(el.getAttribute('data-bar-height') || 0);
+      requestAnimationFrame(() => {
+        el.style.height = `${pct}%`;
+      });
+    });
+
+    document.querySelectorAll('[data-bar-width]').forEach((el) => {
+      const pct = Number(el.getAttribute('data-bar-width') || 0);
+      requestAnimationFrame(() => {
+        el.style.width = `${pct}%`;
+      });
+    });
+
     function openBroadcastModal() {
       const modal = document.getElementById('broadcastModal');
       if (!modal) return;
