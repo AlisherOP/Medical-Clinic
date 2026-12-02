@@ -46,12 +46,14 @@ class DashboardBroadcastTest extends TestCase
             'sent_at' => '12:00',
         ]);
 
-        $response = $this->delete('/dashboard/broadcast');
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->delete('/dashboard/broadcast');
         $response->assertRedirect(route('dashboard'));
 
         $this->assertFalse(Cache::has('qms_active_broadcast'));
 
-        $dashResponse = $this->get('/dashboard');
+        $dashResponse = $this->actingAs($user)->get('/dashboard');
         $dashResponse->assertDontSee('Test alert to be dismissed');
     }
 }

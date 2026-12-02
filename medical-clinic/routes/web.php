@@ -6,34 +6,42 @@ use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\OperationScheduleController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-Route::get('/dashboard', [DashboardController::class, 'index']);
-Route::get('/dashboard/export', [DashboardController::class, 'export'])->name('dashboard.export');
-Route::post('/dashboard/broadcast', [DashboardController::class, 'broadcast'])->name('dashboard.broadcast');
-Route::delete('/dashboard/broadcast', [DashboardController::class, 'dismissBroadcast'])->name('dashboard.broadcast.dismiss');
+// Guest Routes (Accessible only when unauthenticated)
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 
-Route::get('/login', [LoginController::class, 'create'])->name('login');
-Route::post('/login', [LoginController::class, 'store'])->name('login.store');
-Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
-
-Route::get('/register', [RegisterController::class, 'create'])->name('register');
-Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
-
-Route::get('/doctors', [DoctorController::class, 'index'])->name('doctors.index');
-Route::get('/doctors/{doctor}', [DoctorController::class, 'show'])->name('doctors.show');
-
-Route::prefix('appointments')->name('appointments.')->group(function () {
-    Route::get('/', [AppointmentController::class, 'index'])->name('index');
-    Route::post('/', [AppointmentController::class, 'store'])->name('store');
-    Route::patch('/{appointment}/check-in', [AppointmentController::class, 'checkIn'])->name('check-in');
-    Route::patch('/{appointment}/start', [AppointmentController::class, 'start'])->name('start');
-    Route::patch('/{appointment}/complete', [AppointmentController::class, 'complete'])->name('complete');
-    Route::patch('/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('cancel');
-    Route::patch('/{appointment}/reschedule', [AppointmentController::class, 'reschedule'])->name('reschedule');
+    Route::get('/register', [RegisterController::class, 'create'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
 });
 
-Route::prefix('operations')->name('operations.')->group(function () {
-    Route::get('/', [OperationScheduleController::class, 'index'])->name('index');
+// Authenticated Routes (Accessible only when signed in)
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/dashboard/export', [DashboardController::class, 'export'])->name('dashboard.export');
+    Route::post('/dashboard/broadcast', [DashboardController::class, 'broadcast'])->name('dashboard.broadcast');
+    Route::delete('/dashboard/broadcast', [DashboardController::class, 'dismissBroadcast'])->name('dashboard.broadcast.dismiss');
+
+    Route::get('/doctors', [DoctorController::class, 'index'])->name('doctors.index');
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+
+    Route::prefix('appointments')->name('appointments.')->group(function () {
+        Route::get('/', [AppointmentController::class, 'index'])->name('index');
+        Route::post('/', [AppointmentController::class, 'store'])->name('store');
+        Route::patch('/{appointment}/check-in', [AppointmentController::class, 'checkIn'])->name('check-in');
+        Route::patch('/{appointment}/start', [AppointmentController::class, 'start'])->name('start');
+        Route::patch('/{appointment}/complete', [AppointmentController::class, 'complete'])->name('complete');
+        Route::patch('/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('cancel');
+        Route::patch('/{appointment}/reschedule', [AppointmentController::class, 'reschedule'])->name('reschedule');
+    });
+
+    Route::prefix('operations')->name('operations.')->group(function () {
+        Route::get('/', [OperationScheduleController::class, 'index'])->name('index');
+    });
 });

@@ -6,12 +6,33 @@ use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\Room;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class OperationScheduleControllerTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected User $user;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->user = User::factory()->create(['role' => 'doctor']);
+        $this->actingAs($this->user);
+    }
+
+    public function test_guest_cannot_access_operations_and_is_redirected_to_login(): void
+    {
+        Auth::logout();
+
+        $response = $this->get('/operations');
+
+        $response->assertRedirect(route('login'));
+    }
 
     public function test_operation_schedule_page_loads_with_four_metric_bars(): void
     {
