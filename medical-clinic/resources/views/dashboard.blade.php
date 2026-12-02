@@ -456,6 +456,9 @@
               @empty
                 <p class="text-[11px] text-[#6E716A] text-center py-3 md:col-span-2">No active appointments in this window.</p>
               @endforelse
+              <p id="noFilteredAppointmentsMsg" class="hidden text-[11px] text-[#6E716A] text-center py-4 md:col-span-2">
+                No recent appointments match this status.
+              </p>
             </div>
           </div>
 
@@ -672,12 +675,20 @@
         btn.classList.toggle('text-[#1C1C1B]', !active);
       });
 
+      let visibleCount = 0;
       document.querySelectorAll('[data-appt-status]').forEach((card) => {
         const cardStatus = card.getAttribute('data-appt-status');
         const matches = status === 'all' || cardStatus === status;
         card.classList.toggle('hidden', !matches);
+        if (matches) visibleCount++;
       });
+
+      const emptyMsg = document.getElementById('noFilteredAppointmentsMsg');
+      if (emptyMsg) {
+        emptyMsg.classList.toggle('hidden', visibleCount > 0);
+      }
     }
+    
   </script>
 
 </body>
