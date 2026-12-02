@@ -338,48 +338,112 @@
         </div>
       </div>
 
-      <!-- BOTTOM WORKFLOW SPLIT: TRAFFIC VOLUME (2/3) + PATIENT STATUS, SOURCE & CLINIC SUMMARY (1/3) -->
+      <!-- BOTTOM WORKFLOW SPLIT: TRAFFIC VOLUME + RECENT APPOINTMENTS (2/3) + PATIENT STATUS, SOURCE & CLINIC SUMMARY (1/3) -->
       <div id="traffic-overview" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
-        <!-- Left 2 Columns: Traffic Volume -->
-        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-[#E6E4DD] flex flex-col justify-between min-h-[420px]">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-base font-bold text-[#1C1C1B]">Traffic Volume</h3>
-              <p class="text-[11px] text-[#6E716A] mt-0.5">Hourly clinic appointment &amp; visit flow</p>
+        <!-- Left 2 Columns: Traffic Volume + Recent Appointments -->
+        <div class="lg:col-span-2 space-y-6">
+
+          <!-- Traffic Volume -->
+          <div class="bg-white p-6 rounded-xl border border-[#E6E4DD] flex flex-col justify-between min-h-[420px]">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-bold text-[#1C1C1B]">Traffic Volume</h3>
+                <p class="text-[11px] text-[#6E716A] mt-0.5">Hourly clinic appointment &amp; visit flow</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E]">
+                {{ array_sum($trafficMap) }} Visits
+              </span>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E]">
-              {{ array_sum($trafficMap) }} Visits
-            </span>
+
+            <div class="mt-8 pt-6 flex-1 flex flex-col justify-end">
+              <div class="grid grid-cols-12 gap-2 items-end h-64 px-1">
+                @foreach($trafficMap as $hourLabel => $count)
+                  @php
+                    $heightPercent = $count > 0 ? max(12, round(($count / $maxTraffic) * 100)) : 4;
+                  @endphp
+                  <div class="flex flex-col items-center justify-end h-full group">
+                    <span class="text-[11px] font-bold text-[#1C1C1B] mb-1.5 {{ $count === 0 ? 'opacity-40' : '' }}">
+                      {{ $count }}
+                    </span>
+                    <div class="w-full max-w-[38px] flex items-end justify-center h-48">
+                      <div
+                        data-bar-height="{{ $heightPercent }}"
+                        title="{{ $hourLabel }} — {{ $count }} visits"
+                        class="w-full rounded-t-md transition-all duration-300 {{ $count > 0 ? 'bg-[#D9534F] group-hover:bg-[#14241E]' : 'bg-[#ECEAE2]' }}"
+                      ></div>
+                    </div>
+                    <div class="w-full border-t border-[#E6E4DD] mt-2 pt-2 text-center">
+                      <span class="text-[11px] font-medium text-[#6E716A]">{{ $hourLabel }}</span>
+                    </div>
+                  </div>
+                @endforeach
+              </div>
+            </div>
           </div>
 
-          <div class="mt-8 pt-6 flex-1 flex flex-col justify-end">
-            <div class="grid grid-cols-12 gap-2 items-end h-64 px-1">
-              @foreach($trafficMap as $hourLabel => $count)
+          <!-- Recent Appointments Snapshot -->
+          <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
+            <div class="flex items-center justify-between border-b border-[#E6E4DD] pb-3">
+              <div>
+                <h3 class="text-sm font-bold text-[#1C1C1B]">Recent Appointments</h3>
+                <p class="text-[11px] text-[#6E716A]">Latest active &amp; scheduled visits</p>
+              </div>
+              @if(Route::has('appointments.index'))
+                <a href="{{ route('appointments.index') }}" class="text-[11px] font-semibold text-[#14241E] hover:underline">
+                  View All →
+                </a>
+              @endif
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              @forelse($upcomingAppointments ?? [] as $appt)
                 @php
-                  $heightPercent = $count > 0 ? max(12, round(($count / $maxTraffic) * 100)) : 4;
+                  $apptCarbon = $appt->scheduled_at ?? $appt->appointment_date ?? $appt->date ?? $appt->created_at;
+                  $carbonObj = $apptCarbon ? \Carbon\Carbon::parse($apptCarbon) : null;
+                  $formattedTime = $carbonObj ? $carbonObj->format('M d, H:i') : 'Unscheduled';
+                  $apptDate = $carbonObj ? $carbonObj->toDateString() : now()->toDateString();
+                  $statusLabel = str_replace('_', ' ', $appt->status ?? 'scheduled');
+                  $patientName = $appt->patient?->user?->full_name
+                    ?? ($appt->patient?->user ? trim(($appt->patient->user->first_name ?? '') . ' ' . ($appt->patient->user->last_name ?? '')) : null)
+                    ?: ($appt->patient_id ? 'Patient #' . $appt->patient_id : 'Walk-in');
+                  $doctorName = $appt->doctor?->user?->full_name
+                    ? ('Dr. ' . $appt->doctor->user->full_name)
+                    : ($appt->doctor?->user ? 'Dr. ' . trim(($appt->doctor->user->first_name ?? '') . ' ' . ($appt->doctor->user->last_name ?? '')) : null);
+                  $statusBg = match(strtolower((string) ($appt->status ?? ''))) {
+                    'in_progress' => 'bg-[#EEF2EC] text-[#14241E]',
+                    'waiting' => 'bg-[#FDF6B2] text-[#723B13]',
+                    'completed' => 'bg-[#EBF5FB] text-[#1B4F72]',
+                    default => 'bg-[#F3F1EA] text-[#1C1C1B]',
+                  };
                 @endphp
-                <div class="flex flex-col items-center justify-end h-full group">
-                  <span class="text-[11px] font-bold text-[#1C1C1B] mb-1.5 {{ $count === 0 ? 'opacity-40' : '' }}">
-                    {{ $count }}
-                  </span>
-                  <div class="w-full max-w-[38px] flex items-end justify-center h-48">
-                    <div
-                      data-bar-height="{{ $heightPercent }}"
-                      title="{{ $hourLabel }} — {{ $count }} visits"
-                      class="w-full rounded-t-md transition-all duration-300 {{ $count > 0 ? 'bg-[#D9534F] group-hover:bg-[#14241E]' : 'bg-[#ECEAE2]' }}"
-                    ></div>
+                <a
+                  href="{{ route('appointments.index', ['date' => $apptDate]) }}"
+                  title="View on Queue Board for {{ $apptDate }}"
+                  class="block p-3 rounded-lg bg-[#F9F8F4] hover:bg-[#F3F1EA] border border-transparent hover:border-[#DCDAD0] transition group"
+                >
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <p class="font-bold text-[#1C1C1B] truncate group-hover:text-[#14241E]">
+                      {{ $patientName }}
+                    </p>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize {{ $statusBg }} shrink-0">
+                      {{ $statusLabel }}
+                    </span>
                   </div>
-                  <div class="w-full border-t border-[#E6E4DD] mt-2 pt-2 text-center">
-                    <span class="text-[11px] font-medium text-[#6E716A]">{{ $hourLabel }}</span>
+                  <div class="flex items-center justify-between text-[11px] text-[#6E716A]">
+                    <span>{{ $formattedTime }} @if($doctorName) · {{ $doctorName }} @endif</span>
+                    <span class="font-medium text-[#14241E] opacity-0 group-hover:opacity-100 transition">View on board →</span>
                   </div>
-                </div>
-              @endforeach
+                </a>
+              @empty
+                <p class="text-[11px] text-[#6E716A] text-center py-3 md:col-span-2">No active appointments in this window.</p>
+              @endforelse
             </div>
           </div>
+
         </div>
 
-        <!-- Right Column: Patient Status + Source + System & Recent Appointments -->
+        <!-- Right Column: Patient Status + Source + System & Clinic Status -->
         <div class="space-y-6">
 
           <!-- Patient Status -->
@@ -458,65 +522,6 @@
                   {{ $appointmentCount > 0 ? round(($completedCount / $appointmentCount) * 100) . '%' : '0%' }}
                 </span>
               </div>
-            </div>
-          </div>
-
-          <!-- Recent Appointments Snapshot -->
-          <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] space-y-4">
-            <div class="flex items-center justify-between border-b border-[#E6E4DD] pb-3">
-              <div>
-                <h3 class="text-sm font-bold text-[#1C1C1B]">Recent Appointments</h3>
-                <p class="text-[11px] text-[#6E716A]">Latest active &amp; scheduled visits</p>
-              </div>
-              @if(Route::has('appointments.index'))
-                <a href="{{ route('appointments.index') }}" class="text-[11px] font-semibold text-[#14241E] hover:underline">
-                  Live Queue →
-                </a>
-              @endif
-            </div>
-
-            <div class="space-y-2.5 text-xs">
-              @forelse($upcomingAppointments ?? [] as $appt)
-                @php
-                  $apptCarbon = $appt->scheduled_at ?? $appt->appointment_date ?? $appt->date ?? $appt->created_at;
-                  $carbonObj = $apptCarbon ? \Carbon\Carbon::parse($apptCarbon) : null;
-                  $formattedTime = $carbonObj ? $carbonObj->format('M d, H:i') : 'Unscheduled';
-                  $apptDate = $carbonObj ? $carbonObj->toDateString() : now()->toDateString();
-                  $statusLabel = str_replace('_', ' ', $appt->status ?? 'scheduled');
-                  $patientName = $appt->patient?->user?->full_name
-                    ?? ($appt->patient?->user ? trim(($appt->patient->user->first_name ?? '') . ' ' . ($appt->patient->user->last_name ?? '')) : null)
-                    ?: ($appt->patient_id ? 'Patient #' . $appt->patient_id : 'Walk-in');
-                  $doctorName = $appt->doctor?->user?->full_name
-                    ? ('Dr. ' . $appt->doctor->user->full_name)
-                    : ($appt->doctor?->user ? 'Dr. ' . trim(($appt->doctor->user->first_name ?? '') . ' ' . ($appt->doctor->user->last_name ?? '')) : null);
-                  $statusBg = match(strtolower((string) ($appt->status ?? ''))) {
-                    'in_progress' => 'bg-[#EEF2EC] text-[#14241E]',
-                    'waiting' => 'bg-[#FDF6B2] text-[#723B13]',
-                    'completed' => 'bg-[#EBF5FB] text-[#1B4F72]',
-                    default => 'bg-[#F3F1EA] text-[#1C1C1B]',
-                  };
-                @endphp
-                <a
-                  href="{{ route('appointments.index', ['date' => $apptDate]) }}"
-                  title="View on Queue Board for {{ $apptDate }}"
-                  class="block p-3 rounded-lg bg-[#F9F8F4] hover:bg-[#F3F1EA] border border-transparent hover:border-[#DCDAD0] transition group"
-                >
-                  <div class="flex items-center justify-between gap-2 mb-1">
-                    <p class="font-bold text-[#1C1C1B] truncate group-hover:text-[#14241E]">
-                      {{ $patientName }}
-                    </p>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize {{ $statusBg }} shrink-0">
-                      {{ $statusLabel }}
-                    </span>
-                  </div>
-                  <div class="flex items-center justify-between text-[11px] text-[#6E716A]">
-                    <span>{{ $formattedTime }} @if($doctorName) · {{ $doctorName }} @endif</span>
-                    <span class="font-medium text-[#14241E] opacity-0 group-hover:opacity-100 transition">View on board →</span>
-                  </div>
-                </a>
-              @empty
-                <p class="text-[11px] text-[#6E716A] text-center py-3">No active appointments in this window.</p>
-              @endforelse
             </div>
           </div>
 
