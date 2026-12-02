@@ -73,7 +73,6 @@
         class="px-3.5 py-2 rounded-lg bg-white border border-[#E6E4DD] font-semibold text-[#1C1C1B] hover:bg-[#F9F8F4] transition flex items-center gap-1.5"
         title="Toggle Calling Chime Sound"
       >
-        <span id="chimeIcon">🔊</span>
         <span id="chimeStatusText">Chime: On</span>
       </button>
 
@@ -83,7 +82,6 @@
         onclick="openLobbyDisplay()"
         class="px-3.5 py-2 rounded-lg bg-[#F3F1EA] border border-[#E2DFD5] font-semibold text-[#14241E] hover:bg-[#EAE6DC] transition flex items-center gap-1.5"
       >
-        <span>📺</span>
         <span>Lobby TV Display</span>
       </button>
 
@@ -93,7 +91,6 @@
         onclick="fetchLiveQueue()"
         class="px-3.5 py-2 rounded-lg bg-white border border-[#E6E4DD] font-semibold text-[#1C1C1B] hover:bg-[#F9F8F4] transition flex items-center gap-1.5"
       >
-        <span>🔄</span>
         <span>Refresh Now</span>
       </button>
 
@@ -151,52 +148,42 @@
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
     <!-- 1. Total Today -->
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] flex flex-col justify-between">
-      <div class="flex items-center justify-between mb-2">
+      <div class="mb-2">
         <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">Total Today</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Live</span>
       </div>
       <p class="text-3xl font-bold text-[#1C1C1B]" id="kpi-total">{{ $kpis['total'] }}</p>
-      <p class="text-[11px] text-[#6E716A] mt-1">Scheduled patients</p>
     </div>
 
     <!-- 2. Waiting Lobby -->
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] flex flex-col justify-between">
-      <div class="flex items-center justify-between mb-2">
+      <div class="mb-2">
         <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">Waiting Lobby</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F3F1EA] text-[#1C1C1B]">Queue</span>
       </div>
       <p class="text-3xl font-bold text-[#1C1C1B]" id="kpi-waiting">{{ $kpis['waiting'] }}</p>
-      <p class="text-[11px] text-[#6E716A] mt-1">Checked-in &amp; ready</p>
     </div>
 
     <!-- 3. In Consultation -->
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] flex flex-col justify-between">
-      <div class="flex items-center justify-between mb-2">
+      <div class="mb-2">
         <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">In Consultation</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Active</span>
       </div>
       <p class="text-3xl font-bold text-[#14241E]" id="kpi-progress">{{ $kpis['in_progress'] }}</p>
-      <p class="text-[11px] text-[#6E716A] mt-1">Inside doctor room</p>
     </div>
 
     <!-- 4. Completed -->
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] flex flex-col justify-between">
-      <div class="flex items-center justify-between mb-2">
+      <div class="mb-2">
         <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">Completed</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Done</span>
       </div>
       <p class="text-3xl font-bold text-[#14241E]" id="kpi-completed">{{ $kpis['completed'] }}</p>
-      <p class="text-[11px] text-[#6E716A] mt-1">Finished visits</p>
     </div>
 
     <!-- 5. Cancelled -->
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] flex flex-col justify-between">
-      <div class="flex items-center justify-between mb-2">
+      <div class="mb-2">
         <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">Cancelled</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F9EAEA] text-[#8B2626]">Audit</span>
       </div>
       <p class="text-3xl font-bold text-[#8B2626]" id="kpi-cancelled">{{ $kpis['cancelled'] }}</p>
-      <p class="text-[11px] text-[#6E716A] mt-1">Slot released safely</p>
     </div>
   </div>
 
@@ -833,10 +820,8 @@
   }
 
   function updateChimeUI() {
-    const icon = document.getElementById('chimeIcon');
     const text = document.getElementById('chimeStatusText');
-    if (icon && text) {
-      icon.textContent = chimeAudioEnabled ? '🔊' : '🔇';
+    if (text) {
       text.textContent = chimeAudioEnabled ? 'Chime: On' : 'Chime: Off';
     }
   }

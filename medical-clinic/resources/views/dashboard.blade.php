@@ -202,7 +202,6 @@
       <!-- SYSTEM / QUEUE ACTION BANNER -->
       <div class="bg-[#F3F1EA] p-4 rounded-xl border border-[#E2DFD5] flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg bg-[#14241E] text-white flex items-center justify-center text-sm">🔔</div>
           <div>
             <p class="text-xs font-bold text-[#1C1C1B]">
               @if($isFiltered)
@@ -247,9 +246,8 @@
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Card 1: Web Entries / Users -->
         <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
-          <div class="flex items-center justify-between mb-3">
+          <div class="mb-3">
             <span class="text-[11px] font-semibold text-[#6E716A]">Web Entries / Users</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Live</span>
           </div>
           <p class="text-3xl font-bold text-[#1C1C1B]">{{ $entryCount }}</p>
           <p class="text-[11px] text-[#6E716A] mt-1">Matching accounts &amp; portal entries</p>
@@ -257,9 +255,8 @@
 
         <!-- Card 2: Total Patients -->
         <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
-          <div class="flex items-center justify-between mb-3">
+          <div class="mb-3">
             <span class="text-[11px] font-semibold text-[#6E716A]">Total Patients</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Registry</span>
           </div>
           <p class="text-3xl font-bold text-[#1C1C1B]">{{ $patientCount }}</p>
           <p class="text-[11px] text-[#6E716A] mt-1">Registered patient records</p>
@@ -267,9 +264,8 @@
 
         <!-- Card 3: Active Appointments -->
         <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
-          <div class="flex items-center justify-between mb-3">
+          <div class="mb-3">
             <span class="text-[11px] font-semibold text-[#6E716A]">Active Appointments</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Queue</span>
           </div>
           <p class="text-3xl font-bold text-[#1C1C1B]">{{ $appointmentCount }}</p>
           <p class="text-[11px] text-[#6E716A] mt-1">Scheduled clinic appointments</p>
@@ -277,9 +273,8 @@
 
         <!-- Card 4: Active Bed Assignments -->
         <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
-          <div class="flex items-center justify-between mb-3">
+          <div class="mb-3">
             <span class="text-[11px] font-semibold text-[#6E716A]">Active Bed Assignments</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Inpatient</span>
           </div>
           <p class="text-3xl font-bold text-[#1C1C1B]">{{ $bedCount }}</p>
           <p class="text-[11px] text-[#6E716A] mt-1">Currently occupied beds</p>
@@ -288,28 +283,19 @@
 
       <!-- OPERATIONAL APPOINTMENT STATUS ROW (3 COLUMNS) -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white p-4 rounded-xl border border-[#E6E4DD] flex items-center justify-between">
-          <div>
-            <p class="text-[11px] font-semibold text-[#6E716A]">Completed Visits</p>
-            <p class="text-2xl font-bold text-[#1C1C1B] mt-0.5">{{ $completedCount }}</p>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E]">Completed</span>
+        <div class="bg-white p-4 rounded-xl border border-[#E6E4DD]">
+          <p class="text-[11px] font-semibold text-[#6E716A]">Completed Visits</p>
+          <p class="text-2xl font-bold text-[#1C1C1B] mt-0.5">{{ $completedCount }}</p>
         </div>
 
-        <div class="bg-white p-4 rounded-xl border border-[#E6E4DD] flex items-center justify-between">
-          <div>
-            <p class="text-[11px] font-semibold text-[#6E716A]">Pending / Scheduled</p>
-            <p class="text-2xl font-bold text-[#1C1C1B] mt-0.5">{{ $pendingCount }}</p>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F3F1EA] text-[#1C1C1B]">In Queue</span>
+        <div class="bg-white p-4 rounded-xl border border-[#E6E4DD]">
+          <p class="text-[11px] font-semibold text-[#6E716A]">Pending / Scheduled</p>
+          <p class="text-2xl font-bold text-[#1C1C1B] mt-0.5">{{ $pendingCount }}</p>
         </div>
 
-        <div class="bg-white p-4 rounded-xl border border-[#E6E4DD] flex items-center justify-between">
-          <div>
-            <p class="text-[11px] font-semibold text-[#6E716A]">Cancelled Visits</p>
-            <p class="text-2xl font-bold text-[#1C1C1B] mt-0.5">{{ $cancelledCount }}</p>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F9EAEA] text-[#8B2626]">Cancelled</span>
+        <div class="bg-white p-4 rounded-xl border border-[#E6E4DD]">
+          <p class="text-[11px] font-semibold text-[#6E716A]">Cancelled Visits</p>
+          <p class="text-2xl font-bold text-[#1C1C1B] mt-0.5">{{ $cancelledCount }}</p>
         </div>
       </div>
 
