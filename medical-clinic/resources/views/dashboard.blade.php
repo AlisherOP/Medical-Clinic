@@ -281,34 +281,34 @@
         </a>
 
         <!-- Card 2: Total Patients -->
-        <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
+        <a href="{{ Route::has('users.index') ? route('users.index', ['role' => 'patient']) : '#traffic-overview' }}" class="block bg-white p-5 rounded-xl border border-[#E6E4DD] hover:border-[#14241E] transition group">
           <div class="flex items-center justify-between mb-3">
-            <span class="text-[11px] font-semibold text-[#6E716A]">Total Patients</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Registry</span>
+            <span class="text-[11px] font-semibold text-[#6E716A] group-hover:text-[#14241E]">Total Patients</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Registry →</span>
           </div>
           <p class="text-3xl font-bold text-[#1C1C1B]">{{ $patientCount }}</p>
           <p class="text-[11px] text-[#6E716A] mt-1">Registered patient records</p>
-        </div>
+        </a>
 
         <!-- Card 3: Active Appointments -->
-        <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
+        <a href="{{ Route::has('appointments.index') ? route('appointments.index') : '#traffic-overview' }}" class="block bg-white p-5 rounded-xl border border-[#E6E4DD] hover:border-[#14241E] transition group">
           <div class="flex items-center justify-between mb-3">
-            <span class="text-[11px] font-semibold text-[#6E716A]">Active Appointments</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Queue</span>
+            <span class="text-[11px] font-semibold text-[#6E716A] group-hover:text-[#14241E]">Active Appointments</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Queue →</span>
           </div>
           <p class="text-3xl font-bold text-[#1C1C1B]">{{ $appointmentCount }}</p>
           <p class="text-[11px] text-[#6E716A] mt-1">Scheduled clinic appointments</p>
-        </div>
+        </a>
 
         <!-- Card 4: Active Bed Assignments -->
-        <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
+        <a href="{{ Route::has('operations.index') ? route('operations.index') : '#traffic-overview' }}" class="block bg-white p-5 rounded-xl border border-[#E6E4DD] hover:border-[#14241E] transition group">
           <div class="flex items-center justify-between mb-3">
-            <span class="text-[11px] font-semibold text-[#6E716A]">Active Bed Assignments</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Inpatient</span>
+            <span class="text-[11px] font-semibold text-[#6E716A] group-hover:text-[#14241E]">Active Bed Assignments</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Inpatient →</span>
           </div>
           <p class="text-3xl font-bold text-[#1C1C1B]">{{ $bedCount }}</p>
           <p class="text-[11px] text-[#6E716A] mt-1">Currently occupied beds</p>
-        </div>
+        </a>
       </div>
 
       <!-- OPERATIONAL APPOINTMENT STATUS ROW (3 COLUMNS) -->
