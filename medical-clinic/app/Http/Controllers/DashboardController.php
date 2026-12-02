@@ -92,6 +92,7 @@ class DashboardController extends Controller
             $cancelledAppointments = ($statusCounts['cancelled'] ?? 0) + ($statusCounts['canceled'] ?? 0);
             $pendingAppointments = ($statusCounts['pending'] ?? 0)
                 + ($statusCounts['scheduled'] ?? 0)
+                + ($statusCounts['waiting'] ?? 0)
                 + ($statusCounts['checked_in'] ?? 0)
                 + ($statusCounts['in_progress'] ?? 0);
         }
@@ -122,6 +123,87 @@ class DashboardController extends Controller
                 ->get();
         }
 
+        // Traffic Volume (hourly slots 9:00 - 19:00 + off-hours), Patient Status bars & Source tiles
+        $trafficHours = ['9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', 'Other'];
+        $trafficVolume = array_fill_keys($trafficHours, 0);
+
+        $patientStatusBreakdown = [
+            'Complete' => $completedAppointments,
+            'Waiting' => 0,
+            'In Room' => 0,
+            'No-show' => 0,
+            'Cancelled' => $cancelledAppointments,
+        ];
+
+        $sourceBreakdown = [
+            'appointments' => $activeAppointments,
+            'walk_ins' => 0,
+        ];
+
+        if (Schema::hasTable('appointments')) {
+            $allFilteredAppointments = (clone $appointmentsQuery)->get();
+
+            if (Schema::hasColumn('appointments', 'status')) {
+                $waitingCount = 0;
+                $inRoomCount = 0;
+                $noShowCount = 0;
+
+                foreach ($allFilteredAppointments as $appt) {
+                    $st = strtolower(trim((string) ($appt->status ?? '')));
+                    if (in_array($st, ['pending', 'scheduled', 'checked_in', 'waiting'], true)) {
+                        $waitingCount++;
+                    } elseif (in_array($st, ['in_progress', 'in_room', 'called_in', 'active'], true)) {
+                        $inRoomCount++;
+                    } elseif (in_array($st, ['no_show', 'no-show', 'noshow', 'missed'], true)) {
+                        $noShowCount++;
+                    }
+                }
+
+                $patientStatusBreakdown['Waiting'] = $waitingCount;
+                $patientStatusBreakdown['In Room'] = $inRoomCount;
+                $patientStatusBreakdown['No-show'] = $noShowCount;
+            }
+
+            // Hourly Traffic Volume across 9:00 - 19:00 (+ off-hours)
+            if ($appointmentDateCol) {
+                foreach ($allFilteredAppointments as $appt) {
+                    $rawTime = $appt->{$appointmentDateCol} ?? null;
+                    if ($rawTime) {
+                        $hourLabel = Carbon::parse($rawTime)->format('G').':00';
+                        if (array_key_exists($hourLabel, $trafficVolume)) {
+                            $trafficVolume[$hourLabel]++;
+                        } else {
+                            $trafficVolume['Other']++;
+                        }
+                    }
+                }
+            }
+
+            // Source breakdown: Scheduled Appointments vs Walk-Ins
+            $sourceCol = null;
+            foreach (['source', 'booking_source', 'visit_type', 'type'] as $candidate) {
+                if (Schema::hasColumn('appointments', $candidate)) {
+                    $sourceCol = $candidate;
+                    break;
+                }
+            }
+
+            if ($sourceCol) {
+                $walkIns = 0;
+                $scheduledAppts = 0;
+                foreach ($allFilteredAppointments as $appt) {
+                    $src = strtolower(trim((string) ($appt->{$sourceCol} ?? '')));
+                    if (in_array($src, ['walk_in', 'walk-in', 'walkin'], true)) {
+                        $walkIns++;
+                    } else {
+                        $scheduledAppts++;
+                    }
+                }
+                $sourceBreakdown['appointments'] = $scheduledAppts;
+                $sourceBreakdown['walk_ins'] = $walkIns;
+            }
+        }
+
         // Latest sessions map
         $latestSessions = collect();
         if (Schema::hasTable('sessions')) {
@@ -150,6 +232,9 @@ class DashboardController extends Controller
             'pendingAppointments',
             'activeBeds',
             'upcomingAppointments',
+            'trafficVolume',
+            'patientStatusBreakdown',
+            'sourceBreakdown',
             'entries',
             'totalEntriesCount',
             'latestSessions',
