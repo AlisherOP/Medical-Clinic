@@ -204,6 +204,27 @@ class DashboardController extends Controller
             }
         }
 
+        // Traffic insights: peak hour and average visits per slot
+        $totalTrafficVisits = array_sum($trafficVolume);
+        $maxHourVisits = max($trafficVolume);
+        $peakHour = 'None';
+        if ($maxHourVisits > 0) {
+            foreach ($trafficVolume as $hourSlot => $slotCount) {
+                if ($slotCount === $maxHourVisits) {
+                    $peakHour = $hourSlot;
+                    break;
+                }
+            }
+        }
+        $slotCountTotal = max(1, count($trafficVolume));
+        $avgVisitsPerSlot = round($totalTrafficVisits / $slotCountTotal, 1);
+
+        $trafficInsights = [
+            'peak_hour' => $peakHour,
+            'peak_count' => $maxHourVisits,
+            'avg_per_slot' => $avgVisitsPerSlot,
+        ];
+
         // Latest sessions map
         $latestSessions = collect();
         if (Schema::hasTable('sessions')) {
@@ -233,6 +254,7 @@ class DashboardController extends Controller
             'activeBeds',
             'upcomingAppointments',
             'trafficVolume',
+            'trafficInsights',
             'patientStatusBreakdown',
             'sourceBreakdown',
             'entries',

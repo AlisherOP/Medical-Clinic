@@ -346,14 +346,22 @@
 
           <!-- Traffic Volume -->
           <div class="bg-white p-6 rounded-xl border border-[#E6E4DD] flex flex-col justify-between min-h-[420px]">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
               <div>
                 <h3 class="text-base font-bold text-[#1C1C1B]">Traffic Volume</h3>
                 <p class="text-[11px] text-[#6E716A] mt-0.5">Hourly clinic appointment &amp; visit flow</p>
               </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E]">
-                {{ array_sum($trafficMap) }} Visits
-              </span>
+              <div class="flex items-center gap-2 flex-wrap text-[11px] font-semibold">
+                <span class="px-2.5 py-1 rounded-full bg-[#F3F1EA] text-[#1C1C1B]">
+                  Peak: {{ $trafficInsights['peak_hour'] ?? 'None' }} ({{ $trafficInsights['peak_count'] ?? 0 }})
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-[#F3F1EA] text-[#1C1C1B]">
+                  Avg: {{ $trafficInsights['avg_per_slot'] ?? 0 }}/slot
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-[#EEF2EC] text-[#14241E]">
+                  {{ array_sum($trafficMap) }} Visits
+                </span>
+              </div>
             </div>
 
             <div class="mt-8 pt-6 flex-1 flex flex-col justify-end">
@@ -609,7 +617,6 @@
   </div>
 
   <script>
-
     document.querySelectorAll('[data-bar-height]').forEach((el) => {
       const pct = Number(el.getAttribute('data-bar-height') || 0);
       requestAnimationFrame(() => {
