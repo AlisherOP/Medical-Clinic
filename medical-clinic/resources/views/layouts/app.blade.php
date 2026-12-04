@@ -77,7 +77,7 @@
           <span>⏱</span>
           <span>Operation Schedule</span>
         </a>
-        <a href="{{ route('dashboard') }}#analytics" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="{{ Route::has('analytics.index') ? route('analytics.index') : route('dashboard') . '#analytics' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('analytics.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
           <span>📊</span>
           <span>Analytics</span>
         </a>
