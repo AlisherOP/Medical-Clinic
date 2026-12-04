@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\ServiceController;
 
 // Guest Routes (Accessible only when unauthenticated)
 Route::middleware('guest')->group(function () {
@@ -56,4 +57,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
 
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+
+    Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
 });
