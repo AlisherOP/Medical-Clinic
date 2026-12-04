@@ -231,12 +231,14 @@ class AppointmentController extends Controller
         $request->validate([
             'diagnosis' => ['nullable', 'string', 'max:1000'],
             'notes' => ['nullable', 'string', 'max:2000'],
+            'prescribed_medicine' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $updated = $this->appointmentService->complete(
             $appointment,
             $request->input('diagnosis'),
-            $request->input('notes')
+            $request->input('notes'),
+            $request->input('prescribed_medicine')
         );
 
         return response()->json([

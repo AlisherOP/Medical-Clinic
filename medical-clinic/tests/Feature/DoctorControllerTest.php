@@ -6,6 +6,7 @@ use App\Models\Appointment;
 use App\Models\Department;
 use App\Models\Doctor;
 use App\Models\Patient;
+use App\Models\Prescription;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -70,5 +71,83 @@ class DoctorControllerTest extends TestCase
         $response->assertSee('Dr. Gregory House');
         $response->assertSee($patient->user->first_name);
         $response->assertSee('waiting');
+    }
+
+    public function test_completed_appointments_are_listed_with_links_to_consultation_record(): void
+    {
+        $doctorUser = User::factory()->create(['role' => 'doctor']);
+        $doctor = Doctor::factory()->create(['user_id' => $doctorUser->id]);
+
+        $patient = Patient::factory()->create();
+        $appointment = Appointment::factory()
+            ->for($patient)
+            ->for($doctor)
+            ->create([
+                'scheduled_at' => now(),
+                'status' => 'completed',
+                'diagnosis' => 'Acute bronchitis',
+                'notes' => 'Rest and hydration advised.',
+            ]);
+
+        Prescription::factory()->for($appointment)->create([
+            'notes' => 'Amoxicillin 500mg twice daily for 7 days',
+        ]);
+
+        $response = $this->actingAs($doctorUser)->get('/doctors');
+
+        $response->assertOk();
+        $response->assertSee('My Completed Appointments');
+        $response->assertSee($patient->user->full_name);
+        $response->assertSee('Acute bronchitis');
+        $response->assertSee('Amoxicillin 500mg twice daily for 7 days');
+        $response->assertSee(route('doctors.appointments.show', [$doctor, $appointment]), false);
+    }
+
+    public function test_doctor_can_open_completed_consultation_record(): void
+    {
+        $doctorUser = User::factory()->create(['role' => 'doctor']);
+        $doctor = Doctor::factory()->create(['user_id' => $doctorUser->id]);
+
+        $patient = Patient::factory()->create();
+        $appointment = Appointment::factory()
+            ->for($patient)
+            ->for($doctor)
+            ->create([
+                'scheduled_at' => now(),
+                'status' => 'completed',
+                'diagnosis' => 'Acute bronchitis',
+                'notes' => 'Rest and hydration advised.',
+            ]);
+
+        Prescription::factory()->for($appointment)->create([
+            'notes' => 'Amoxicillin 500mg twice daily for 7 days',
+        ]);
+
+        $response = $this->actingAs($doctorUser)->get(route('doctors.appointments.show', [$doctor, $appointment]));
+
+        $response->assertOk();
+        $response->assertSee('Consultation Record');
+        $response->assertSee('Acute bronchitis');
+        $response->assertSee('Rest and hydration advised.');
+        $response->assertSee('Amoxicillin 500mg twice daily for 7 days');
+        $response->assertSee($patient->user->full_name);
+    }
+
+    public function test_consultation_record_cannot_be_opened_for_non_completed_appointment(): void
+    {
+        $doctorUser = User::factory()->create(['role' => 'doctor']);
+        $doctor = Doctor::factory()->create(['user_id' => $doctorUser->id]);
+
+        $appointment = Appointment::factory()
+            ->for(Patient::factory())
+            ->for($doctor)
+            ->create([
+                'scheduled_at' => now(),
+                'status' => 'waiting',
+            ]);
+
+        $response = $this->actingAs($doctorUser)->get(route('doctors.appointments.show', [$doctor, $appointment]));
+
+        $response->assertNotFound();
     }
 }

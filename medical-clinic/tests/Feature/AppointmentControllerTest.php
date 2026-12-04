@@ -192,12 +192,17 @@ class AppointmentControllerTest extends TestCase
         $res3 = $this->patchJson("/appointments/{$appointment->id}/complete", [
             'diagnosis' => 'Acute Pharyngitis',
             'notes' => 'Gargle warm salt water, paracetamol prescribed.',
+            'prescribed_medicine' => 'Paracetamol 500mg, twice daily for 5 days',
         ]);
         $res3->assertStatus(200);
 
         $fresh = $appointment->fresh();
         $this->assertEquals('completed', $fresh->status);
         $this->assertEquals('Acute Pharyngitis', $fresh->diagnosis);
+        $this->assertEquals(
+            'Paracetamol 500mg, twice daily for 5 days',
+            $fresh->prescription?->notes
+        );
     }
 
     public function test_can_cancel_appointment_and_records_reason(): void

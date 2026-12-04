@@ -203,29 +203,41 @@ class AppointmentService
     }
 
     /**
-     * Complete consultation with diagnosis and notes.
+     * Complete consultation with diagnosis, notes and an optional prescribed medicine.
      */
-    public function complete(Appointment $appointment, ?string $diagnosis = null, ?string $notes = null): Appointment
-    {
+    public function complete(
+        Appointment $appointment,
+        ?string $diagnosis = null,
+        ?string $notes = null,
+        ?string $prescribedMedicine = null
+    ): Appointment {
         if ($appointment->status === 'cancelled') {
             throw ValidationException::withMessages([
                 'status' => 'Cannot complete an appointment that has already been cancelled.',
             ]);
         }
 
-        $updates = ['status' => 'completed'];
+        return DB::transaction(function () use ($appointment, $diagnosis, $notes, $prescribedMedicine) {
+            $updates = ['status' => 'completed'];
 
-        if ($diagnosis !== null) {
-            $updates['diagnosis'] = $diagnosis;
-        }
+            if ($diagnosis !== null) {
+                $updates['diagnosis'] = $diagnosis;
+            }
 
-        if ($notes !== null) {
-            $updates['notes'] = $notes;
-        }
+            if ($notes !== null) {
+                $updates['notes'] = $notes;
+            }
 
-        $appointment->update($updates);
+            $appointment->update($updates);
 
-        return $appointment;
+            if ($prescribedMedicine !== null && trim($prescribedMedicine) !== '') {
+                $appointment->prescription()->updateOrCreate([], [
+                    'notes' => trim($prescribedMedicine),
+                ]);
+            }
+
+            return $appointment;
+        });
     }
 
     /**

@@ -54,6 +54,34 @@ class DoctorController extends Controller
     }
 
     /**
+     * Show the consultation record for a completed appointment.
+     */
+    public function appointmentSummary(Request $request, Doctor $doctor, Appointment $appointment): View
+    {
+        $user = $request->user();
+
+        abort_unless(
+            $user && ($user->canViewDoctorsDirectory() || $doctor->user_id === $user->id),
+            403
+        );
+
+        abort_unless($appointment->doctor_id === $doctor->id && $appointment->status === 'completed', 404);
+
+        $appointment->load([
+            'patient.user',
+            'doctor.user',
+            'doctor.department',
+            'prescription.items.medicine',
+        ]);
+
+        return view('doctors.appointment-summary', [
+            'doctor' => $doctor,
+            'appointment' => $appointment,
+            'isOwnWorkspace' => $doctor->user_id === $user->id,
+        ]);
+    }
+
+    /**
      * Doctor workspace with their own appointments and patient panel.
      */
     private function doctorWorkspace(Request $request, Doctor $doctor, bool $isOwnWorkspace = true): View
@@ -67,7 +95,8 @@ class DoctorController extends Controller
         $toDate = $toInput ? Carbon::parse($toInput)->endOfDay() : null;
 
         $appointmentsQuery = $doctor->appointments()
-            ->with(['patient.user'])
+            ->with(['patient.user', 'prescription'])
+            ->where('status', '!=', 'completed')
             ->orderByDesc('scheduled_at');
 
         if ($fromDate) {
@@ -117,6 +146,12 @@ class DoctorController extends Controller
 
         $patients = $patientsQuery->orderBy('mrn')->get();
 
+        $completedVisits = $doctor->appointments()
+            ->with(['patient.user', 'prescription'])
+            ->where('status', 'completed')
+            ->orderByDesc('scheduled_at')
+            ->get();
+
         $patientVisits = $doctor->appointments()
             ->select(
                 'patient_id',
@@ -136,6 +171,7 @@ class DoctorController extends Controller
             'appointments' => $appointments,
             'patients' => $patients,
             'patientVisits' => $patientVisits,
+            'completedVisits' => $completedVisits,
             'totalAppointments' => $totalAppointments,
             'totalPatients' => $patientVisits->count(),
             'todayAppointments' => $todayAppointments,

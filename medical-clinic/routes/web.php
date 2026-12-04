@@ -29,6 +29,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/dashboard/broadcast', [DashboardController::class, 'dismissBroadcast'])->name('dashboard.broadcast.dismiss');
 
     Route::get('/doctors', [DoctorController::class, 'index'])->name('doctors.index');
+    Route::get('/doctors/{doctor}/appointments/{appointment}', [DoctorController::class, 'appointmentSummary'])->name('doctors.appointments.show');
+    Route::get('/doctors/{doctor}', [DoctorController::class, 'show'])->name('doctors.show');
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
 
     Route::prefix('appointments')->name('appointments.')->group(function () {
