@@ -89,7 +89,7 @@
           <span>👥</span>
           <span>Users &amp; Entries</span>
         </a>
-        <a href="{{ route('dashboard') }}#audit-logs" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="{{ Route::has('audit-logs.index') ? route('audit-logs.index') : route('dashboard') . '#audit-logs' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('audit-logs.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
           <span>🛡</span>
           <span>Audit Logs</span>
         </a>
