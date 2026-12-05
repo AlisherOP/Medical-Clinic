@@ -65,7 +65,7 @@
             <span>Doctors</span>
           </a>
         @endif
-        <a href="{{ route('dashboard') }}#services" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="{{ Route::has('services.index') ? route('services.index') : route('dashboard') . '#services' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('services.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
           <span>📋</span>
           <span>Services</span>
         </a>
@@ -77,11 +77,11 @@
           <span>⏱</span>
           <span>Operation Schedule</span>
         </a>
-        <a href="{{ route('dashboard') }}#analytics" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="{{ Route::has('analytics.index') ? route('analytics.index') : route('dashboard') . '#analytics' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('analytics.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
           <span>📊</span>
           <span>Analytics</span>
         </a>
-        <a href="{{ route('dashboard') }}#reports" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="{{ Route::has('reports.index') ? route('reports.index') : route('dashboard') . '#reports' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('reports.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
           <span>📄</span>
           <span>Reports</span>
         </a>
@@ -89,7 +89,7 @@
           <span>👥</span>
           <span>Users &amp; Entries</span>
         </a>
-        <a href="{{ route('dashboard') }}#audit-logs" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+        <a href="{{ Route::has('audit-logs.index') ? route('audit-logs.index') : route('dashboard') . '#audit-logs' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('audit-logs.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
           <span>🛡</span>
           <span>Audit Logs</span>
         </a>
