@@ -217,6 +217,12 @@ class AppointmentService
             ]);
         }
 
+        if (! $appointment->isCurrentlyOnLobbyDisplay()) {
+            throw ValidationException::withMessages([
+                'status' => "Only appointments currently showing on the Lobby TV Display (today's scheduled, waiting or in-consultation visits) can be completed.",
+            ]);
+        }
+
         return DB::transaction(function () use ($appointment, $diagnosis, $notes, $prescribedMedicine) {
             $updates = ['status' => 'completed'];
 

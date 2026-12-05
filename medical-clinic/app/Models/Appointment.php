@@ -37,6 +37,17 @@ class Appointment extends Model
         ];
     }
 
+    /**
+     * Determine whether this appointment is currently visible on the Lobby TV Display.
+     *
+     * The display only renders today's scheduled, waiting and in-progress visits.
+     */
+    public function isCurrentlyOnLobbyDisplay(): bool
+    {
+        return $this->scheduled_at?->isToday() === true
+            && in_array($this->status, ['scheduled', 'waiting', 'in_progress'], true);
+    }
+
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class);

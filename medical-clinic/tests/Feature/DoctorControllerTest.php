@@ -73,6 +73,36 @@ class DoctorControllerTest extends TestCase
         $response->assertSee('waiting');
     }
 
+    public function test_doctor_can_only_complete_appointments_on_the_lobby_display(): void
+    {
+        $doctorUser = User::factory()->create(['role' => 'doctor']);
+        $doctor = Doctor::factory()->create(['user_id' => $doctorUser->id]);
+
+        $patient = Patient::factory()->create();
+
+        Appointment::factory()
+            ->for($patient)
+            ->for($doctor)
+            ->create([
+                'scheduled_at' => now()->addDay(),
+                'status' => 'scheduled',
+            ]);
+
+        $todayAppointment = Appointment::factory()
+            ->for(Patient::factory())
+            ->for($doctor)
+            ->create([
+                'scheduled_at' => now(),
+                'status' => 'waiting',
+            ]);
+
+        $response = $this->actingAs($doctorUser)->get('/doctors');
+
+        $response->assertOk();
+        $response->assertSee('Only appointments currently showing on the Lobby TV Display can be completed.');
+        $response->assertSee("openCompleteAppointmentModal({$todayAppointment->id}", false);
+    }
+
     public function test_completed_appointments_are_listed_with_links_to_consultation_record(): void
     {
         $doctorUser = User::factory()->create(['role' => 'doctor']);

@@ -80,7 +80,7 @@ class CoreServicesTest extends TestCase
         $patient1 = Patient::factory()->create();
         $patient2 = Patient::factory()->create();
 
-        $slotTime1 = now()->addDays(3)->setHour(9)->setMinute(0)->setSecond(0);
+        $slotTime1 = now()->setHour(9)->setMinute(0)->setSecond(0);
         $slotTime2 = (clone $slotTime1)->addMinutes(30); // 09:30
 
         $appt1 = $this->appointmentService->book([

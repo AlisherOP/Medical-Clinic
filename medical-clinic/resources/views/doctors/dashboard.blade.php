@@ -302,14 +302,25 @@
               <td class="p-3.5 text-right">
                 @if(! in_array($appointment->status, ['completed', 'cancelled', 'no_show']))
                   <div class="flex items-center justify-end gap-1.5">
-                    <button
-                      type="button"
-                      data-patient-name="{{ $appointment->patient?->user?->full_name ?? 'Unknown Patient' }}"
-                      onclick="openCompleteAppointmentModal({{ $appointment->id }}, this.dataset.patientName)"
-                      class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition"
-                    >
-                      Complete
-                    </button>
+                    @if($appointment->isCurrentlyOnLobbyDisplay())
+                      <button
+                        type="button"
+                        data-patient-name="{{ $appointment->patient?->user?->full_name ?? 'Unknown Patient' }}"
+                        onclick="openCompleteAppointmentModal({{ $appointment->id }}, this.dataset.patientName)"
+                        class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition"
+                      >
+                        Complete
+                      </button>
+                    @else
+                      <button
+                        type="button"
+                        disabled
+                        title="Only appointments currently showing on the Lobby TV Display can be completed."
+                        class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#F3F1EA] text-[#A3A89E] border border-[#E6E4DD] cursor-not-allowed"
+                      >
+                        Complete
+                      </button>
+                    @endif
                     <button
                       type="button"
                       data-patient-name="{{ $appointment->patient?->user?->full_name ?? 'Unknown Patient' }}"

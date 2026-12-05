@@ -205,6 +205,28 @@ class AppointmentControllerTest extends TestCase
         );
     }
 
+    public function test_cannot_complete_appointment_that_is_not_on_lobby_display(): void
+    {
+        $appointment = Appointment::factory()
+            ->for(Patient::factory())
+            ->for(Doctor::factory())
+            ->create([
+                'scheduled_at' => now()->addDay(),
+                'status' => 'scheduled',
+            ]);
+
+        $response = $this->patchJson("/appointments/{$appointment->id}/complete", [
+            'diagnosis' => 'Should not be saved',
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['status']);
+
+        $fresh = $appointment->fresh();
+        $this->assertSame('scheduled', $fresh->status);
+        $this->assertNull($fresh->diagnosis);
+    }
+
     public function test_can_cancel_appointment_and_records_reason(): void
     {
         $patient = Patient::factory()->create();
