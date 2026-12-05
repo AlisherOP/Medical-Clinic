@@ -26,7 +26,7 @@ class ServiceController extends Controller
         if (Schema::hasTable('services')) {
             $rows = DB::table('services')->orderBy('id')->get();
             foreach ($rows as $row) {
-                $name = $row->name ?? $row->title ?? ('Service #' . $row->id);
+                $name = $row->name ?? $row->title ?? ('Service #'.$row->id);
                 $catSlug = strtolower((string) ($row->category ?? 'departments'));
                 $mappedCat = match (true) {
                     str_contains($catSlug, 'lab'), str_contains($catSlug, 'diag') => 'diagnostics',
@@ -35,11 +35,11 @@ class ServiceController extends Controller
                     default => 'departments',
                 };
 
-                $price = isset($row->price) ? ('$' . number_format((float) $row->price, 2)) : (isset($row->fee) ? ('$' . number_format((float) $row->fee, 2)) : 'Standard Tariff');
+                $price = isset($row->price) ? ('$'.number_format((float) $row->price, 2)) : (isset($row->fee) ? ('$'.number_format((float) $row->fee, 2)) : 'Standard Tariff');
                 $status = ucfirst((string) ($row->status ?? 'Active'));
 
                 $items->push([
-                    'code' => 'SRV-' . str_pad((string) $row->id, 3, '0', STR_PAD_LEFT),
+                    'code' => 'SRV-'.str_pad((string) $row->id, 3, '0', STR_PAD_LEFT),
                     'name' => $name,
                     'category' => $mappedCat,
                     'category_label' => ucfirst($mappedCat),
@@ -57,14 +57,14 @@ class ServiceController extends Controller
         if (Schema::hasTable('departments')) {
             $departments = Department::orderBy('id')->get();
             foreach ($departments as $dept) {
-                $name = $dept->name ?? $dept->title ?? ('Department #' . $dept->id);
-                $desc = $dept->description ?? ($dept->code ? 'Unit code: ' . $dept->code : 'Outpatient & inpatient clinical department');
+                $name = $dept->name ?? $dept->title ?? ('Department #'.$dept->id);
+                $desc = $dept->description ?? ($dept->code ? 'Unit code: '.$dept->code : 'Outpatient & inpatient clinical department');
                 $rate = isset($dept->consultation_fee)
-                    ? ('$' . number_format((float) $dept->consultation_fee, 2))
+                    ? ('$'.number_format((float) $dept->consultation_fee, 2))
                     : 'Consultation';
 
                 $items->push([
-                    'code' => 'DEP-' . str_pad((string) $dept->id, 3, '0', STR_PAD_LEFT),
+                    'code' => 'DEP-'.str_pad((string) $dept->id, 3, '0', STR_PAD_LEFT),
                     'name' => $name,
                     'category' => 'departments',
                     'category_label' => 'Departments',
@@ -80,13 +80,13 @@ class ServiceController extends Controller
         if (Schema::hasTable('lab_tests')) {
             $tests = LabTest::orderBy('id')->get();
             foreach ($tests as $test) {
-                $name = $test->name ?? $test->title ?? ('Lab Panel #' . $test->id);
-                $desc = $test->description ?? ($test->sample_type ? 'Sample: ' . $test->sample_type : 'Diagnostic laboratory test');
+                $name = $test->test_name ?? $test->name ?? $test->title ?? ('Lab Panel #'.$test->id);
+                $desc = $test->description ?? ($test->sample_type ? 'Sample: '.$test->sample_type : 'Diagnostic laboratory test');
                 $priceVal = $test->price ?? $test->cost ?? null;
-                $rate = is_numeric($priceVal) ? ('$' . number_format((float) $priceVal, 2)) : 'Lab Tariff';
+                $rate = is_numeric($priceVal) ? ('$'.number_format((float) $priceVal, 2)) : 'Lab Tariff';
 
                 $items->push([
-                    'code' => 'LAB-' . str_pad((string) $test->id, 3, '0', STR_PAD_LEFT),
+                    'code' => 'LAB-'.str_pad((string) $test->id, 3, '0', STR_PAD_LEFT),
                     'name' => $name,
                     'category' => 'diagnostics',
                     'category_label' => 'Diagnostics',
@@ -102,13 +102,13 @@ class ServiceController extends Controller
         if (Schema::hasTable('operations')) {
             $ops = Operation::orderByDesc('id')->take(25)->get();
             foreach ($ops as $op) {
-                $name = $op->title ?? $op->procedure_name ?? $op->name ?? ('Procedure #' . $op->id);
+                $name = $op->title ?? $op->procedure_name ?? $op->name ?? ('Procedure #'.$op->id);
                 $desc = $op->description ?? ($op->notes ?? 'Scheduled clinical procedure');
                 $priceVal = $op->fee ?? $op->cost ?? $op->price ?? null;
-                $rate = is_numeric($priceVal) ? ('$' . number_format((float) $priceVal, 2)) : 'Surgical Tariff';
+                $rate = is_numeric($priceVal) ? ('$'.number_format((float) $priceVal, 2)) : 'Surgical Tariff';
 
                 $items->push([
-                    'code' => 'PRC-' . str_pad((string) $op->id, 3, '0', STR_PAD_LEFT),
+                    'code' => 'PRC-'.str_pad((string) $op->id, 3, '0', STR_PAD_LEFT),
                     'name' => $name,
                     'category' => 'procedures',
                     'category_label' => 'Procedures',
@@ -124,16 +124,16 @@ class ServiceController extends Controller
         if (Schema::hasTable('medicines')) {
             $meds = Medicine::orderBy('id')->take(30)->get();
             foreach ($meds as $med) {
-                $name = $med->name ?? $med->title ?? ('Medication #' . $med->id);
+                $name = $med->name ?? $med->title ?? ('Medication #'.$med->id);
                 $stock = isset($med->stock_quantity)
-                    ? ('Stock: ' . (int) $med->stock_quantity)
-                    : (isset($med->quantity) ? ('Stock: ' . (int) $med->quantity) : 'Pharmacy formulary item');
+                    ? ('Stock: '.(int) $med->stock_quantity)
+                    : (isset($med->quantity) ? ('Stock: '.(int) $med->quantity) : 'Pharmacy formulary item');
                 $priceVal = $med->unit_price ?? $med->price ?? null;
-                $rate = is_numeric($priceVal) ? ('$' . number_format((float) $priceVal, 2)) : 'Formulary';
+                $rate = is_numeric($priceVal) ? ('$'.number_format((float) $priceVal, 2)) : 'Formulary';
                 $isOut = isset($med->stock_quantity) && (int) $med->stock_quantity <= 0;
 
                 $items->push([
-                    'code' => 'MED-' . str_pad((string) $med->id, 3, '0', STR_PAD_LEFT),
+                    'code' => 'MED-'.str_pad((string) $med->id, 3, '0', STR_PAD_LEFT),
                     'name' => $name,
                     'category' => 'pharmacy',
                     'category_label' => 'Pharmacy',
@@ -157,6 +157,7 @@ class ServiceController extends Controller
             ->when($category !== 'all', fn ($col) => $col->where('category', $category))
             ->when($search !== '', function ($col) use ($search) {
                 $needle = mb_strtolower($search);
+
                 return $col->filter(function ($item) use ($needle) {
                     return str_contains(mb_strtolower($item['code']), $needle)
                         || str_contains(mb_strtolower($item['name']), $needle)
