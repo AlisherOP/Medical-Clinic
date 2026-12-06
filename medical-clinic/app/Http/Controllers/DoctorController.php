@@ -27,6 +27,12 @@ class DoctorController extends Controller
             return $this->doctorWorkspace($request, $doctor);
         }
 
+        abort_if(
+            $user?->hasRole('doctor'),
+            403,
+            'Your doctor profile has not been set up yet. Ask an administrator to link it to a department.'
+        );
+
         abort_unless($user?->canViewDoctorsDirectory(), 403);
 
         return $this->clinicDirectory();
@@ -86,6 +92,11 @@ class DoctorController extends Controller
      */
     private function doctorWorkspace(Request $request, Doctor $doctor, bool $isOwnWorkspace = true): View
     {
+        $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date'],
+        ]);
+
         $fromInput = $request->input('from');
         $toInput = $request->input('to');
         $statusInput = strtolower(trim((string) $request->input('status', 'all')));

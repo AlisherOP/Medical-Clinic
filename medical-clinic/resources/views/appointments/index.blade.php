@@ -861,6 +861,12 @@
   // Call In Action: Update Status + Play Chime + Show Overhead Calling Banner
   async function callPatientIn(id, ticketNum, patientName, doctorName, roomName) {
     try {
+      // Only announce the patient once the server has accepted the call-in
+      const started = await updateStatus(id, 'start');
+      if (!started) {
+        return;
+      }
+
       playCallingChime();
 
       // Show Calling Banner
@@ -869,9 +875,6 @@
       document.getElementById('callingRoomText').textContent = roomName;
       document.getElementById('callingPatientText').textContent = `${patientName} — Please proceed to ${roomName} with ${doctorName}`;
       if (banner) banner.classList.remove('hidden');
-
-      // Update backend status to start consultation
-      await updateStatus(id, 'start');
     } catch (e) {
       console.error(e);
     }
@@ -1090,12 +1093,15 @@
       if (result.success) {
         showLiveNotice(`✓ Status updated: ${result.message || 'Action saved'}`);
         await fetchLiveQueue();
-      } else {
-        alert(result.message || 'Error updating status');
+        return true;
       }
+
+      alert(result.message || 'Error updating status');
+      return false;
     } catch (err) {
       console.error(err);
       alert('Network error updating appointment status.');
+      return false;
     }
   }
 

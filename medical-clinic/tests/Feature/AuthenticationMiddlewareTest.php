@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Doctor;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -30,9 +31,7 @@ class AuthenticationMiddlewareTest extends TestCase
 
     public function test_authenticated_users_can_access_protected_pages(): void
     {
-        $user = User::factory()->create([
-            'role' => 'doctor',
-        ]);
+        $user = Doctor::factory()->create()->user;
 
         $this->actingAs($user)->get('/')->assertOk();
         $this->actingAs($user)->get('/dashboard')->assertOk();

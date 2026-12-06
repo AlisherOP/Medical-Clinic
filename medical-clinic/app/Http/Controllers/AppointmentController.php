@@ -25,6 +25,10 @@ class AppointmentController extends Controller
      */
     public function index(Request $request): View|JsonResponse
     {
+        $request->validate([
+            'date' => ['nullable', 'date'],
+        ]);
+
         $selectedDate = $request->input('date', now()->toDateString());
         $doctorId = $request->input('doctor_id');
         $status = $request->input('status');

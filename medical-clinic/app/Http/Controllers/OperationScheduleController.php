@@ -15,6 +15,10 @@ class OperationScheduleController extends Controller
      */
     public function index(Request $request): View|JsonResponse
     {
+        $request->validate([
+            'date' => ['nullable', 'date'],
+        ]);
+
         $selectedDate = $request->input('date', now()->toDateString());
 
         // Base query for surgical cases scheduled on the selected date

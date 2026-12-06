@@ -234,4 +234,34 @@ class CoreServicesTest extends TestCase
         $this->assertEquals(1400.00, (float) $invoice->paid_amount);
         $this->assertEquals('paid', $invoice->status);
     }
+
+    public function test_queue_number_skips_numbers_held_by_soft_deleted_appointments(): void
+    {
+        $doctor = Doctor::factory()->create();
+        $day = now()->addDay()->setTime(9, 0);
+
+        $first = $this->appointmentService->book([
+            'patient_id' => Patient::factory()->create()->id,
+            'doctor_id' => $doctor->id,
+            'type' => 'consultation',
+            'scheduled_at' => $day->toDateTimeString(),
+        ]);
+        $second = $this->appointmentService->book([
+            'patient_id' => Patient::factory()->create()->id,
+            'doctor_id' => $doctor->id,
+            'type' => 'consultation',
+            'scheduled_at' => $day->copy()->addMinutes(30)->toDateTimeString(),
+        ]);
+        $second->delete();
+
+        $third = $this->appointmentService->book([
+            'patient_id' => Patient::factory()->create()->id,
+            'doctor_id' => $doctor->id,
+            'type' => 'consultation',
+            'scheduled_at' => $day->copy()->addHour()->toDateTimeString(),
+        ]);
+
+        $this->assertSame(1, $first->queue_number);
+        $this->assertSame(3, $third->queue_number);
+    }
 }

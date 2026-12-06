@@ -22,9 +22,38 @@ class DoctorControllerTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function test_non_doctor_staff_sees_clinic_doctors_directory(): void
+    public function test_non_admin_staff_cannot_open_clinic_doctors_directory(): void
     {
         $receptionist = User::factory()->create(['role' => 'receptionist']);
+
+        $this->actingAs($receptionist)->get('/doctors')->assertForbidden();
+    }
+
+    public function test_staff_named_like_a_team_member_cannot_open_doctors_directory(): void
+    {
+        $impostor = User::factory()->create([
+            'role' => 'cashier',
+            'first_name' => 'Aslan',
+            'last_name' => 'Rahmatuloev',
+        ]);
+        $doctor = Doctor::factory()->create();
+
+        $this->actingAs($impostor)->get('/doctors')->assertForbidden();
+        $this->actingAs($impostor)->get(route('doctors.show', $doctor))->assertForbidden();
+    }
+
+    public function test_doctor_without_profile_gets_clear_forbidden_message(): void
+    {
+        $doctorUser = User::factory()->create(['role' => 'doctor']);
+
+        $this->actingAs($doctorUser)->get('/doctors')
+            ->assertForbidden()
+            ->assertSee('Your doctor profile has not been set up yet');
+    }
+
+    public function test_admin_sees_clinic_doctors_directory(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
         $department = Department::factory()->create(['name' => 'Cardiology']);
         $doctorUser = User::factory()->create([
             'role' => 'doctor',
@@ -36,7 +65,7 @@ class DoctorControllerTest extends TestCase
             'department_id' => $department->id,
         ]);
 
-        $response = $this->actingAs($receptionist)->get('/doctors');
+        $response = $this->actingAs($admin)->get('/doctors');
 
         $response->assertOk();
         $response->assertSee('Clinic Doctors Directory');
@@ -179,5 +208,22 @@ class DoctorControllerTest extends TestCase
         $response = $this->actingAs($doctorUser)->get(route('doctors.appointments.show', [$doctor, $appointment]));
 
         $response->assertNotFound();
+    }
+
+    public function test_consultation_record_says_no_prescription_when_none_exists(): void
+    {
+        $doctor = Doctor::factory()->create();
+        $appointment = Appointment::factory()
+            ->for(Patient::factory())
+            ->for($doctor)
+            ->create([
+                'scheduled_at' => now(),
+                'status' => 'completed',
+            ]);
+
+        $response = $this->actingAs($doctor->user)->get(route('doctors.appointments.show', [$doctor, $appointment]));
+
+        $response->assertOk();
+        $response->assertSee('No prescription recorded.');
     }
 }

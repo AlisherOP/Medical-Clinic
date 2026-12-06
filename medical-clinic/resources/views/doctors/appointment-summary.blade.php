@@ -89,7 +89,7 @@
         </ul>
       @endif
 
-      @if(! $appointment->prescription?->notes && $appointment->prescription?->items->isEmpty())
+      @if(! $appointment->prescription || (! $appointment->prescription->notes && $appointment->prescription->items->isEmpty()))
         <p class="text-sm text-[#6E716A]">No prescription recorded.</p>
       @endif
     </div>

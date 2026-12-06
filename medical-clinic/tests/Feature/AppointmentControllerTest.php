@@ -213,6 +213,7 @@ class AppointmentControllerTest extends TestCase
             ->create([
                 'scheduled_at' => now()->addDay(),
                 'status' => 'scheduled',
+                'diagnosis' => null,
             ]);
 
         $response = $this->patchJson("/appointments/{$appointment->id}/complete", [
@@ -325,5 +326,100 @@ class AppointmentControllerTest extends TestCase
 
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['scheduled_at']);
+    }
+
+    public function test_reschedule_to_another_doctor_takes_next_queue_number_for_that_doctor(): void
+    {
+        $sourceDoctor = Doctor::factory()->create();
+        $targetDoctor = Doctor::factory()->create();
+        $day = now()->addDay()->setTime(9, 0);
+
+        Appointment::factory()->for(Patient::factory())->for($targetDoctor)->create([
+            'scheduled_at' => $day,
+            'duration_minutes' => 15,
+            'queue_number' => 1,
+        ]);
+        Appointment::factory()->for(Patient::factory())->for($targetDoctor)->create([
+            'scheduled_at' => $day->copy()->addMinutes(30),
+            'duration_minutes' => 15,
+            'queue_number' => 2,
+        ]);
+        $appointmentToMove = Appointment::factory()->for(Patient::factory())->for($sourceDoctor)->create([
+            'scheduled_at' => $day,
+            'duration_minutes' => 15,
+            'queue_number' => 2,
+        ]);
+
+        $response = $this->patchJson("/appointments/{$appointmentToMove->id}/reschedule", [
+            'doctor_id' => $targetDoctor->id,
+            'scheduled_at' => $day->copy()->addHours(2)->toDateTimeString(),
+        ]);
+
+        $response->assertOk();
+        $fresh = $appointmentToMove->fresh();
+        $this->assertSame($targetDoctor->id, $fresh->doctor_id);
+        $this->assertSame(3, $fresh->queue_number);
+    }
+
+    public function test_cannot_reschedule_appointment_in_consultation(): void
+    {
+        $doctor = Doctor::factory()->create();
+        $appointment = Appointment::factory()->for(Patient::factory())->for($doctor)->create([
+            'scheduled_at' => now(),
+            'status' => 'in_progress',
+        ]);
+
+        $response = $this->patchJson("/appointments/{$appointment->id}/reschedule", [
+            'doctor_id' => $doctor->id,
+            'scheduled_at' => now()->addDay()->toDateTimeString(),
+        ]);
+
+        $response->assertStatus(422)->assertJsonValidationErrors(['status']);
+        $this->assertSame('in_progress', $appointment->fresh()->status);
+    }
+
+    public function test_cannot_call_in_patient_while_doctor_is_in_another_consultation(): void
+    {
+        $doctor = Doctor::factory()->create();
+        Appointment::factory()->for(Patient::factory())->for($doctor)->create([
+            'scheduled_at' => now()->setTime(9, 0),
+            'queue_number' => 1,
+            'status' => 'in_progress',
+        ]);
+        $next = Appointment::factory()->for(Patient::factory())->for($doctor)->create([
+            'scheduled_at' => now()->setTime(9, 30),
+            'queue_number' => 2,
+            'status' => 'waiting',
+        ]);
+
+        $response = $this->patchJson("/appointments/{$next->id}/start");
+
+        $response->assertStatus(422)->assertJsonValidationErrors(['status']);
+        $this->assertSame('waiting', $next->fresh()->status);
+    }
+
+    public function test_completing_appointment_keeps_existing_notes(): void
+    {
+        $appointment = Appointment::factory()->for(Patient::factory())->for(Doctor::factory())->create([
+            'scheduled_at' => now(),
+            'status' => 'in_progress',
+            'notes' => 'Chief complaint: sore throat.',
+        ]);
+
+        $this->patchJson("/appointments/{$appointment->id}/complete", [
+            'diagnosis' => 'Pharyngitis',
+            'notes' => 'Rest and fluids.',
+        ])->assertOk();
+
+        $notes = $appointment->fresh()->notes;
+        $this->assertStringContainsString('Chief complaint: sore throat.', $notes);
+        $this->assertStringContainsString('Consultation notes: Rest and fluids.', $notes);
+    }
+
+    public function test_invalid_date_filter_returns_validation_error_instead_of_server_error(): void
+    {
+        $this->getJson('/appointments?date=not-a-date')->assertStatus(422)->assertJsonValidationErrors(['date']);
+        $this->get('/users?from=abc')->assertSessionHasErrors('from');
+        $this->get('/dashboard?from=abc')->assertSessionHasErrors('from');
     }
 }

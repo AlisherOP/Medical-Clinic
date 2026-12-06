@@ -17,6 +17,11 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date'],
+        ]);
+
         $fromInput = $request->input('from');
         $toInput = $request->input('to');
         $searchInput = trim((string) $request->input('search', ''));
@@ -267,6 +272,11 @@ class DashboardController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
+        $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date'],
+        ]);
+
         $fromInput = $request->input('from');
         $toInput = $request->input('to');
         $searchInput = trim((string) $request->input('search', ''));

@@ -19,7 +19,14 @@ class ReportControllerTest extends TestCase
         $this->get('/reports/export')->assertRedirect(route('login'));
     }
 
-    public function test_reports_page_calculates_doctor_workload_and_filters_date_range(): void
+    public function test_reports_page_redirects_to_merged_analytics_page(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->get('/reports')->assertRedirect(route('analytics.index'));
+    }
+
+    public function test_analytics_report_log_only_lists_appointments_in_window(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $patient = Patient::factory()->create();
@@ -40,25 +47,20 @@ class ReportControllerTest extends TestCase
             'queue_number' => 2,
             'status' => 'waiting',
         ]);
-        // Outside requested window
+        // Outside the 7 day window
         Appointment::factory()->for($patient)->for($doctor)->create([
             'scheduled_at' => now()->subDays(45)->setHour(12)->setMinute(0)->setSecond(0),
             'queue_number' => 1,
             'status' => 'cancelled',
         ]);
 
-        $from = now()->subDays(5)->toDateString();
-        $to = now()->toDateString();
-
-        $response = $this->actingAs($admin)->get("/reports?from={$from}&to={$to}");
+        $response = $this->actingAs($admin)->get('/analytics?days=7');
 
         $response->assertOk();
         $response->assertSee('Dr. Marcus Welby');
-        $response->assertViewHas('totalAppointments', 2);
-        $response->assertViewHas('completedCount', 1);
-        $response->assertViewHas('pendingCount', 1);
-        $response->assertViewHas('cancelledCount', 0);
-        $response->assertViewHas('completionRate', 50.0);
+        $response->assertViewHas('reportAppointments', fn ($appointments) => $appointments->count() === 2);
+        $response->assertViewHas('exportFrom', now()->subDays(6)->toDateString());
+        $response->assertViewHas('exportTo', now()->toDateString());
     }
 
     public function test_reports_export_streams_valid_csv_with_appointments(): void

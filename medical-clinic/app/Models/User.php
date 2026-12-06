@@ -83,18 +83,8 @@ class User extends Authenticatable
      */
     public function canViewDoctorsDirectory(): bool
     {
-        if ($this->hasRole('admin')) {
-            return true;
-        }
-
-        $allowedNames = [
-            'alisher lead',
-            'alisher / lead',
-            'aslan rahmatuloev',
-            'aslan rahmatulloev',
-        ];
-
-        return in_array(mb_strtolower(trim($this->full_name)), $allowedNames, true);
+        // Access is decided by role only: names are user-chosen at registration and must never grant access.
+        return $this->hasRole('admin');
     }
 
     /**

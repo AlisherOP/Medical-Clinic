@@ -18,6 +18,11 @@ class UserController extends Controller
     {
         $searchInput = trim((string) $request->input('search', ''));
         $roleInput = strtolower(trim((string) $request->input('role', 'all')));
+        $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date'],
+        ]);
+
         $fromInput = $request->input('from');
         $toInput = $request->input('to');
 

@@ -60,10 +60,7 @@ class AppointmentService
                 ]);
             }
 
-            // Atomically compute next queue number for this doctor on this day
-            $queueNumber = (int) (Appointment::where('doctor_id', $doctor->id)
-                ->whereDate('scheduled_at', $start->toDateString())
-                ->max('queue_number') ?? 0) + 1;
+            $queueNumber = $this->nextQueueNumber($doctor->id, $start->toDateString());
 
             $appointment = new Appointment([
                 'patient_id' => $data['patient_id'],
@@ -101,15 +98,18 @@ class AppointmentService
      */
     public function reschedule(Appointment $appointment, array $data): Appointment
     {
-        if (in_array($appointment->status, ['completed', 'cancelled'], true)) {
-            throw ValidationException::withMessages([
-                'status' => "Cannot reschedule an appointment in '{$appointment->status}' status.",
-            ]);
-        }
-
         return DB::transaction(function () use ($appointment, $data) {
             $targetDoctorId = (int) $data['doctor_id'];
             $doctor = Doctor::where('id', $targetDoctorId)->lockForUpdate()->firstOrFail();
+
+            // Re-read the status under lock so a concurrent complete/cancel is respected
+            $appointment->refresh();
+
+            if (in_array($appointment->status, ['in_progress', 'completed', 'cancelled'], true)) {
+                throw ValidationException::withMessages([
+                    'status' => "Cannot reschedule an appointment in '{$appointment->status}' status.",
+                ]);
+            }
 
             $start = Carbon::parse($data['scheduled_at']);
             $duration = (int) ($data['duration_minutes'] ?? $appointment->duration_minutes ?? 15);
@@ -146,10 +146,7 @@ class AppointmentService
             $queueNumber = $appointment->queue_number;
 
             if ($appointment->doctor_id !== $doctor->id || $currentDate !== $newDate) {
-                $queueNumber = (int) (Appointment::where('doctor_id', $doctor->id)
-                    ->whereDate('scheduled_at', $newDate)
-                    ->where('id', '!=', $appointment->id)
-                    ->max('queue_number') ?? 0) + 1;
+                $queueNumber = $this->nextQueueNumber($doctor->id, $newDate, $appointment->id);
             }
 
             $notes = $appointment->notes;
@@ -157,14 +154,17 @@ class AppointmentService
                 $notes = $notes ? "{$notes}\nRescheduled: {$data['notes']}" : "Rescheduled: {$data['notes']}";
             }
 
-            $appointment->update([
+            $appointment->fill([
                 'doctor_id' => $doctor->id,
                 'scheduled_at' => $start,
                 'duration_minutes' => $duration,
-                'queue_number' => $queueNumber,
                 'status' => 'scheduled',
                 'notes' => $notes,
             ]);
+
+            // queue_number is not mass-assignable, so it must be set explicitly
+            $appointment->queue_number = $queueNumber;
+            $appointment->save();
 
             return $appointment;
         });
@@ -197,9 +197,25 @@ class AppointmentService
             ]);
         }
 
-        $appointment->update(['status' => 'in_progress']);
+        return DB::transaction(function () use ($appointment) {
+            // Serialize with other status changes for this doctor
+            Doctor::where('id', $appointment->doctor_id)->lockForUpdate()->first();
 
-        return $appointment;
+            $doctorBusy = Appointment::where('doctor_id', $appointment->doctor_id)
+                ->where('id', '!=', $appointment->id)
+                ->where('status', 'in_progress')
+                ->exists();
+
+            if ($doctorBusy) {
+                throw ValidationException::withMessages([
+                    'status' => 'This doctor is already in a consultation. Complete it before calling in the next patient.',
+                ]);
+            }
+
+            $appointment->update(['status' => 'in_progress']);
+
+            return $appointment;
+        });
     }
 
     /**
@@ -230,8 +246,11 @@ class AppointmentService
                 $updates['diagnosis'] = $diagnosis;
             }
 
-            if ($notes !== null) {
-                $updates['notes'] = $notes;
+            // Append consultation notes so the chief complaint and history are kept
+            if ($notes !== null && trim($notes) !== '') {
+                $updates['notes'] = $appointment->notes
+                    ? "{$appointment->notes}\nConsultation notes: {$notes}"
+                    : $notes;
             }
 
             $appointment->update($updates);
@@ -268,6 +287,22 @@ class AppointmentService
         ]);
 
         return $appointment;
+    }
+
+    /**
+     * Next free queue number for a doctor on a given day.
+     *
+     * Soft-deleted rows are included because the unique_doctor_daily_queue index still counts them.
+     */
+    private function nextQueueNumber(int $doctorId, string $date, ?int $exceptAppointmentId = null): int
+    {
+        $max = Appointment::withTrashed()
+            ->where('doctor_id', $doctorId)
+            ->whereDate('scheduled_at', $date)
+            ->when($exceptAppointmentId, fn ($query) => $query->where('id', '!=', $exceptAppointmentId))
+            ->max('queue_number');
+
+        return (int) ($max ?? 0) + 1;
     }
 
     /**

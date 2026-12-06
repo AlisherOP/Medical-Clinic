@@ -12,6 +12,11 @@ class ReportController extends Controller
 {
     public function export(Request $request): StreamedResponse
     {
+        $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date'],
+        ]);
+
         $fromInput = $request->input('from');
         $toInput = $request->input('to');
 
