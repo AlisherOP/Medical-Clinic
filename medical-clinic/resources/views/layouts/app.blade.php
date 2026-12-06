@@ -81,10 +81,6 @@
           <span>📊</span>
           <span>Analytics</span>
         </a>
-        <a href="{{ Route::has('reports.index') ? route('reports.index') : route('dashboard') . '#reports' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('reports.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
-          <span>📄</span>
-          <span>Reports</span>
-        </a>
         <a href="{{ route('users.index') }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg transition {{ request()->routeIs('users.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white' }}">
           <span>👥</span>
           <span>Users &amp; Entries</span>
@@ -137,7 +133,7 @@
     </header>
 
     <!-- SCROLLABLE PAGE BODY -->
-    <main class="flex-1 p-8 space-y-6 overflow-y-auto">
+    <main class="flex-1 p-8 lg:p-6 space-y-6 lg:space-y-4 overflow-y-auto">
       @yield('content')
     </main>
   </div>

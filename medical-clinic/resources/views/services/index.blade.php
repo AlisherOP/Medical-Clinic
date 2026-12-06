@@ -3,12 +3,6 @@
 @section('title', 'QMS — Clinical Services')
 @section('header_title', 'Clinical Services')
 
-@section('header_badge')
-  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E] border border-[#D4DDD0]">
-    {{ $counts['all'] }} Catalog Items
-  </span>
-@endsection
-
 @section('header_actions')
   <a
     href="{{ route('appointments.index') }}"
@@ -52,7 +46,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
       <div class="flex items-center justify-between mb-3">
         <span class="text-[11px] font-semibold text-[#6E716A]">Departments</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Clinical</span>
       </div>
       <p class="text-3xl font-bold text-[#1C1C1B]">{{ $counts['departments'] }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Active care units</p>
@@ -61,7 +54,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
       <div class="flex items-center justify-between mb-3">
         <span class="text-[11px] font-semibold text-[#6E716A]">Diagnostics</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Lab</span>
       </div>
       <p class="text-3xl font-bold text-[#1C1C1B]">{{ $counts['diagnostics'] }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Laboratory &amp; test panels</p>
@@ -70,7 +62,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
       <div class="flex items-center justify-between mb-3">
         <span class="text-[11px] font-semibold text-[#6E716A]">Procedures</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Surgical</span>
       </div>
       <p class="text-3xl font-bold text-[#1C1C1B]">{{ $counts['procedures'] }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Operations &amp; interventions</p>
@@ -79,7 +70,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
       <div class="flex items-center justify-between mb-3">
         <span class="text-[11px] font-semibold text-[#6E716A]">Pharmacy</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Formulary</span>
       </div>
       <p class="text-3xl font-bold text-[#1C1C1B]">{{ $counts['pharmacy'] }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Medication catalog entries</p>

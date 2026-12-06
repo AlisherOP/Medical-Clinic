@@ -9,7 +9,6 @@ use App\Models\Doctor;
 use App\Models\Patient;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class AnalyticsController extends Controller
@@ -125,42 +124,6 @@ class AnalyticsController extends Controller
 
         $avgDailyVisits = round($totalVisits / max(1, $days), 1);
 
-        // Hourly distribution (08:00 to 19:00 + Other)
-        $hourlyBuckets = [];
-        for ($h = 8; $h <= 19; $h++) {
-            $hourlyBuckets[$h] = 0;
-        }
-        $otherHoursCount = 0;
-
-        foreach ($appointmentsInWindow as $appt) {
-            $rawDate = $apptDateCol ? ($appt->{$apptDateCol} ?? null) : null;
-            if (! $rawDate) {
-                $otherHoursCount++;
-                continue;
-            }
-            $hour = (int) Carbon::parse($rawDate)->format('G');
-            if (array_key_exists($hour, $hourlyBuckets)) {
-                $hourlyBuckets[$hour]++;
-            } else {
-                $otherHoursCount++;
-            }
-        }
-
-        $maxHourlyCount = max(array_merge([1], array_values($hourlyBuckets), [$otherHoursCount]));
-        $hourlySeries = [];
-        foreach ($hourlyBuckets as $h => $cnt) {
-            $hourlySeries[] = [
-                'label' => sprintf('%02d:00', $h),
-                'count' => $cnt,
-            ];
-        }
-        if ($otherHoursCount > 0) {
-            $hourlySeries[] = [
-                'label' => 'Other',
-                'count' => $otherHoursCount,
-            ];
-        }
-
         // Top doctors by visit count in window
         $topDoctors = collect();
         if (Schema::hasTable('doctors') && Schema::hasTable('appointments') && Schema::hasColumn('appointments', 'doctor_id')) {
@@ -171,11 +134,11 @@ class AnalyticsController extends Controller
                     $total = $docAppts->count();
                     $completed = $docAppts->filter(fn ($a) => in_array(strtolower((string) ($a->status ?? '')), ['completed', 'done'], true))->count();
                     $name = $doctor->user?->full_name
-                        ?? trim(($doctor->user?->first_name ?? '') . ' ' . ($doctor->user?->last_name ?? ''))
-                        ?: ('Doctor #' . $doctor->id);
+                        ?? trim(($doctor->user?->first_name ?? '').' '.($doctor->user?->last_name ?? ''))
+                        ?: ('Doctor #'.$doctor->id);
 
                     return [
-                        'name' => 'Dr. ' . $name,
+                        'name' => 'Dr. '.$name,
                         'specialty' => $doctor->specialization ?? $doctor->specialty ?? 'General Practice',
                         'total' => $total,
                         'completed' => $completed,
@@ -193,6 +156,36 @@ class AnalyticsController extends Controller
         $totalBeds = Schema::hasTable('beds') ? Bed::count() : 0;
         $occupiedBeds = Schema::hasTable('bed_assignments') ? BedAssignment::whereNull('discharged_at')->count() : 0;
 
+        $occupancyRate = $totalBeds > 0
+            ? round(($occupiedBeds / $totalBeds) * 100, 1)
+            : 0;
+
+        // New patients registered in the selected window
+        $newPatientsCount = 0;
+        if (Schema::hasTable('patients')) {
+            $patientsQuery = Patient::query();
+            if (Schema::hasColumn('patients', 'created_at')) {
+                $patientsQuery->whereBetween('created_at', [$startDate, $endDate]);
+            }
+            $newPatientsCount = $patientsQuery->count();
+        }
+
+        // Recent appointment records for the report log (up to 15)
+        $reportAppointments = collect();
+        if (Schema::hasTable('appointments')) {
+            $listQuery = Appointment::with(['patient.user', 'doctor.user']);
+            if ($apptDateCol) {
+                $listQuery->whereBetween($apptDateCol, [$startDate, $endDate])
+                    ->orderByDesc($apptDateCol);
+            } else {
+                $listQuery->orderByDesc('id');
+            }
+            $reportAppointments = $listQuery->take(15)->get();
+        }
+
+        $exportFrom = $startDate->toDateString();
+        $exportTo = $endDate->toDateString();
+
         return view('analytics.index', compact(
             'days',
             'totalVisits',
@@ -208,13 +201,16 @@ class AnalyticsController extends Controller
             'peakDayLabel',
             'peakDayCount',
             'avgDailyVisits',
-            'hourlySeries',
-            'maxHourlyCount',
             'topDoctors',
             'maxDoctorVisits',
             'totalPatients',
             'totalBeds',
-            'occupiedBeds'
+            'occupiedBeds',
+            'occupancyRate',
+            'newPatientsCount',
+            'reportAppointments',
+            'exportFrom',
+            'exportTo'
         ));
     }
 

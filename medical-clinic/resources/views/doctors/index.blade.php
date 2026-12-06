@@ -45,7 +45,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
       <div class="flex items-center justify-between mb-3">
         <span class="text-[11px] font-semibold text-[#6E716A]">Doctors</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Staff</span>
       </div>
       <p class="text-3xl font-bold text-[#1C1C1B]">{{ $totalDoctors }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Registered physicians</p>
@@ -54,7 +53,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
       <div class="flex items-center justify-between mb-3">
         <span class="text-[11px] font-semibold text-[#6E716A]">Departments</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Clinical</span>
       </div>
       <p class="text-3xl font-bold text-[#1C1C1B]">{{ $totalDepartments }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Specialist departments</p>
@@ -63,7 +61,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
       <div class="flex items-center justify-between mb-3">
         <span class="text-[11px] font-semibold text-[#6E716A]">Patients</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Registry</span>
       </div>
       <p class="text-3xl font-bold text-[#1C1C1B]">{{ $totalPatients }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Registered patient records</p>
@@ -72,7 +69,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
       <div class="flex items-center justify-between mb-3">
         <span class="text-[11px] font-semibold text-[#6E716A]">Today's Appointments</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F3F1EA] text-[#1C1C1B]">Today</span>
       </div>
       <p class="text-3xl font-bold text-[#1C1C1B]">{{ $todayAppointments }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Clinic-wide scheduled visits</p>

@@ -60,10 +60,6 @@
           <span>📊</span>
           <span>Analytics</span>
         </a>
-        <a href="{{ Route::has('reports.index') ? route('reports.index') : '#reports' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
-          <span>📄</span>
-          <span>Reports</span>
-        </a>
         <a href="{{ route('users.index') }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
           <span>👥</span>
           <span>Users &amp; Entries</span>
