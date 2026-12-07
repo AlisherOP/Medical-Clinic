@@ -102,9 +102,30 @@
   <!-- MAIN CONTENT SHELL -->
   <div class="flex-1 flex flex-col min-w-0">
 
+
+    <!-- SCHEDULED MAINTENANCE COUNTDOWN BANNER -->
+    @include('partials.maintenance-banner')
+
     <!-- TOP BAR -->
+    @php
+        $dashUser = auth()->user();
+        $isDashAdmin = $dashUser && (
+            strtolower(trim((string) ($dashUser->role ?? ''))) === 'admin'
+            || (method_exists($dashUser, 'isAdmin') && $dashUser->isAdmin())
+        );
+    @endphp
+
     <header class="h-14 bg-white border-b border-[#E6E4DD] px-8 flex items-center justify-between shrink-0">
       <span class="text-xs font-semibold text-[#1C1C1B]">Dashboard</span>
+      @if($isDashAdmin)
+        <button
+          type="button"
+          onclick="document.getElementById('qms-maintenance-modal').classList.remove('hidden')"
+          class="px-3 py-1.5 rounded-lg bg-[#FEF3C7] border border-[#F59E0B]/40 text-[#78350F] text-xs font-semibold hover:bg-[#FDE68A] transition"
+        >
+          Schedule Maintenance
+        </button>
+      @endif
     </header>
 
     <!-- SCROLLABLE DASHBOARD BODY -->
@@ -674,5 +695,8 @@
 
   </script>
 
+  @if($isDashAdmin)
+    @include('partials.maintenance-modal')
+  @endif
 </body>
 </html>
