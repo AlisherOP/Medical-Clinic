@@ -119,6 +119,9 @@
   <!-- MAIN CONTENT SHELL -->
   <div class="flex-1 flex flex-col min-w-0">
 
+    <!-- SCHEDULED MAINTENANCE COUNTDOWN BANNER -->
+    @include('partials.maintenance-banner')
+
     <!-- TOP BAR -->
     <header class="h-14 bg-white border-b border-[#E6E4DD] px-8 flex items-center justify-between shrink-0">
       <div class="flex items-center gap-3">
@@ -133,7 +136,13 @@
     </header>
 
     <!-- SCROLLABLE PAGE BODY -->
-    <main class="flex-1 p-8 lg:p-6 space-y-6 lg:space-y-4 overflow-y-auto">
+    <main class="flex-1 p-8 space-y-6 overflow-y-auto">
+      @if(session('status'))
+        <div class="px-4 py-3 rounded-xl bg-[#EEF2EC] border border-[#D4DDD0] text-[#14241E] text-xs font-semibold">
+          {{ session('status') }}
+        </div>
+      @endif
+
       @yield('content')
     </main>
   </div>

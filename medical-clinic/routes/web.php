@@ -12,6 +12,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MaintenanceNoticeController;
 
 // Guest Routes (Accessible only when unauthenticated)
 Route::middleware('guest')->group(function () {
@@ -59,4 +60,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 
     Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
+
+    Route::post('/maintenance-notice', [MaintenanceNoticeController::class, 'store'])->name('maintenance-notice.store');
+    Route::delete('/maintenance-notice', [MaintenanceNoticeController::class, 'destroy'])->name('maintenance-notice.destroy');
 });
