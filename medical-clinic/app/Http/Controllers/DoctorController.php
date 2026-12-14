@@ -80,9 +80,17 @@ class DoctorController extends Controller
             'prescription.items.medicine',
         ]);
 
+        $patientHistory = $appointment->patient
+            ? $appointment->patient->appointments()
+                ->with(['doctor.user', 'doctor.department', 'prescription'])
+                ->orderByDesc('scheduled_at')
+                ->get()
+            : collect();
+
         return view('doctors.appointment-summary', [
             'doctor' => $doctor,
             'appointment' => $appointment,
+            'patientHistory' => $patientHistory,
             'isOwnWorkspace' => $doctor->user_id === $user->id,
         ]);
     }

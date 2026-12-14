@@ -226,4 +226,54 @@ class DoctorControllerTest extends TestCase
         $response->assertOk();
         $response->assertSee('No prescription recorded.');
     }
+
+    public function test_consultation_record_shows_the_patients_full_appointment_history(): void
+    {
+        $doctorUser = User::factory()->create(['role' => 'doctor']);
+        $doctor = Doctor::factory()->create(['user_id' => $doctorUser->id]);
+
+        $patient = Patient::factory()->create();
+        $otherPatient = Patient::factory()->create();
+
+        $previousVisit = Appointment::factory()
+            ->for($patient)
+            ->for($doctor)
+            ->create([
+                'scheduled_at' => now()->subMonth(),
+                'status' => 'completed',
+                'diagnosis' => 'Seasonal influenza',
+                'notes' => 'Advised rest and fluids.',
+            ]);
+
+        Prescription::factory()->for($previousVisit)->create([
+            'notes' => 'Oseltamivir 75mg twice daily for 5 days',
+        ]);
+
+        $currentVisit = Appointment::factory()
+            ->for($patient)
+            ->for($doctor)
+            ->create([
+                'scheduled_at' => now(),
+                'status' => 'completed',
+                'diagnosis' => 'Acute bronchitis',
+            ]);
+
+        Appointment::factory()
+            ->for($otherPatient)
+            ->for($doctor)
+            ->create([
+                'scheduled_at' => now()->subWeek(),
+                'status' => 'completed',
+                'diagnosis' => 'Unrelated patient diagnosis',
+            ]);
+
+        $response = $this->actingAs($doctorUser)->get(route('doctors.appointments.show', [$doctor, $currentVisit]));
+
+        $response->assertOk();
+        $response->assertSee('Patient Appointment History');
+        $response->assertSee('Seasonal influenza');
+        $response->assertSee('Oseltamivir 75mg twice daily for 5 days');
+        $response->assertSee(route('doctors.appointments.show', [$doctor, $previousVisit]), false);
+        $response->assertDontSee('Unrelated patient diagnosis');
+    }
 }

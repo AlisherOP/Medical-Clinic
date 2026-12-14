@@ -104,4 +104,96 @@
       {{ $appointment->notes ?: 'No description recorded.' }}
     </p>
   </div>
+
+  <!-- PATIENT APPOINTMENT HISTORY -->
+  <div class="bg-white rounded-xl border border-[#E6E4DD] overflow-hidden">
+    <div class="p-4 border-b border-[#E6E4DD] flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3 class="text-sm font-bold text-[#1C1C1B]">Patient Appointment History</h3>
+        <p class="text-[11px] text-[#6E716A]">All visits recorded for {{ $patientName }}, newest first.</p>
+      </div>
+      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E]">
+        {{ $patientHistory->count() }} {{ \Illuminate\Support\Str::plural('Visit', $patientHistory->count()) }}
+      </span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-[#F9F8F4] text-[#6E716A] font-semibold border-b border-[#E6E4DD]">
+          <tr>
+            <th class="p-3.5">Visit</th>
+            <th class="p-3.5">Doctor</th>
+            <th class="p-3.5">Type</th>
+            <th class="p-3.5">Status</th>
+            <th class="p-3.5">Verdict</th>
+            <th class="p-3.5">Prescription</th>
+            <th class="p-3.5 text-right">Record</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E6E4DD]">
+          @forelse($patientHistory as $visit)
+            @php
+              $isCurrentVisit = $visit->is($appointment);
+              $badgeClasses = match($visit->status) {
+                'in_progress', 'completed' => 'bg-[#EEF2EC] text-[#14241E] border-[#D4DDD0]',
+                'cancelled', 'no_show' => 'bg-[#F9EAEA] text-[#8B2626] border-[#EFC7C7]',
+                'waiting' => 'bg-[#FDF6B2] text-[#723B13] border-[#FCE96A]',
+                default => 'bg-[#F9F8F4] text-[#6E716A] border-[#E6E4DD]',
+              };
+              $canOpenRecord = $visit->status === 'completed' && $visit->doctor_id === $doctor->id;
+            @endphp
+            <tr class="{{ $isCurrentVisit ? 'bg-[#F9F8F4]' : 'hover:bg-[#F9F8F4]' }} transition">
+              <td class="p-3.5">
+                <p class="font-bold text-[#1C1C1B]">{{ $visit->scheduled_at->format('M d, Y') }}</p>
+                <p class="text-[11px] text-[#6E716A]">
+                  {{ $visit->scheduled_at->format('H:i') }}
+                  @if($isCurrentVisit)
+                    · <span class="font-semibold text-[#14241E]">Current record</span>
+                  @endif
+                </p>
+              </td>
+              <td class="p-3.5">
+                <p class="font-medium text-[#1C1C1B]">{{ $visit->doctor?->user?->full_name ?? 'Unknown Doctor' }}</p>
+                <p class="text-[11px] text-[#6E716A]">{{ $visit->doctor?->department?->name ?? 'General Medicine' }}</p>
+              </td>
+              <td class="p-3.5">
+                <span class="capitalize font-medium text-[#1C1C1B]">{{ $visit->type }}</span>
+              </td>
+              <td class="p-3.5">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border {{ $badgeClasses }} capitalize">
+                  {{ str_replace('_', ' ', $visit->status) }}
+                </span>
+              </td>
+              <td class="p-3.5">
+                <p class="font-medium text-[#1C1C1B]">{{ \Illuminate\Support\Str::limit($visit->diagnosis ?: '—', 60) }}</p>
+              </td>
+              <td class="p-3.5">
+                <p class="text-[11px] text-[#6E716A]">{{ \Illuminate\Support\Str::limit($visit->prescription?->notes ?: '—', 60) }}</p>
+              </td>
+              <td class="p-3.5 text-right">
+                @if($isCurrentVisit)
+                  <span class="text-[11px] font-semibold text-[#6E716A]">Viewing</span>
+                @elseif($canOpenRecord)
+                  <a
+                    href="{{ route('doctors.appointments.show', [$doctor, $visit]) }}"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#14241E] text-white hover:bg-[#1E352C] transition"
+                  >
+                    Open
+                  </a>
+                @else
+                  <span class="text-[11px] text-[#6E716A]">—</span>
+                @endif
+              </td>
+            </tr>
+          @empty
+            <tr>
+              <td colspan="7" class="p-6 text-center text-[#6E716A]">
+                No appointments recorded for this patient.
+              </td>
+            </tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
+  </div>
 @endsection
