@@ -6,13 +6,13 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\MaintenanceNoticeController;
 use App\Http\Controllers\OperationScheduleController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\MaintenanceNoticeController;
 
 // Guest Routes (Accessible only when unauthenticated)
 Route::middleware('guest')->group(function () {
@@ -50,6 +50,10 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('operations')->name('operations.')->group(function () {
         Route::get('/', [OperationScheduleController::class, 'index'])->name('index');
+        Route::post('/', [OperationScheduleController::class, 'store'])->name('store');
+        Route::patch('/{appointment}/start', [OperationScheduleController::class, 'start'])->name('start');
+        Route::patch('/{appointment}/complete', [OperationScheduleController::class, 'complete'])->name('complete');
+        Route::patch('/{appointment}/cancel', [OperationScheduleController::class, 'cancel'])->name('cancel');
     });
 
     Route::get('/reports', fn () => redirect()->route('analytics.index'))->name('reports.index');

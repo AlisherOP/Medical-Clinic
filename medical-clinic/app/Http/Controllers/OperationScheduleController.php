@@ -3,13 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\Appointment;
+use App\Models\Doctor;
+use App\Models\Patient;
 use App\Models\Room;
+use App\Services\AppointmentService;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class OperationScheduleController extends Controller
 {
+    public function __construct(
+        protected AppointmentService $appointmentService
+    ) {}
+
     /**
      * Display the operation schedule dashboard with the 4 real-time top metric bars.
      */
@@ -20,6 +29,7 @@ class OperationScheduleController extends Controller
         ]);
 
         $selectedDate = $request->input('date', now()->toDateString());
+        $canManageOperations = $request->user()?->canManageOperations() ?? false;
 
         // Base query for surgical cases scheduled on the selected date
         $baseQuery = Appointment::where(function ($q) {
@@ -87,15 +97,152 @@ class OperationScheduleController extends Controller
             ],
         ];
 
+        $operations = (clone $baseQuery)
+            ->with(['patient.user', 'doctor.user', 'doctor.department'])
+            ->orderBy('scheduled_at')
+            ->orderBy('queue_number')
+            ->get();
+
         // Return real-time JSON feed if requested
         if ($request->wantsJson() || $request->query('feed') === '1') {
+            $operationRows = $operations->map(function (Appointment $op) {
+                return [
+                    'id' => $op->id,
+                    'queue_number' => sprintf('%02d', $op->queue_number),
+                    'patient_name' => $op->patient?->user?->full_name ?? 'Unknown Patient',
+                    'doctor_name' => 'Dr. '.($op->doctor?->user?->last_name ?? 'Surgeon'),
+                    'department' => $op->doctor?->department?->name ?? 'Surgery',
+                    'theatre' => $op->doctor?->consultation_room ?? 'OR Suite 1',
+                    'scheduled_time' => Carbon::parse($op->scheduled_at)->format('H:i'),
+                    'duration_minutes' => $op->duration_minutes ?? 60,
+                    'type' => $op->type,
+                    'status' => $op->status,
+                    'notes' => $op->notes,
+                ];
+            });
+
             return response()->json([
                 'success' => true,
                 'date' => $selectedDate,
+                'can_manage' => $canManageOperations,
                 'metrics' => $metrics,
+                'operations' => $operationRows,
             ]);
         }
 
-        return view('operations.index', compact('metrics', 'selectedDate'));
+        $doctors = $canManageOperations ? Doctor::with(['user', 'department'])->get() : collect();
+        $patients = $canManageOperations ? Patient::with('user')->get() : collect();
+
+        return view('operations.index', compact(
+            'metrics',
+            'selectedDate',
+            'operations',
+            'canManageOperations',
+            'doctors',
+            'patients'
+        ));
+    }
+
+    /**
+     * Schedule a new operation or emergency surgical case (Doctors & Admins only).
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $this->authorizeOperationManagement($request);
+
+        $validated = $request->validate([
+            'patient_id' => ['required', 'exists:patients,id'],
+            'doctor_id' => ['required', 'exists:doctors,id'],
+            'scheduled_at' => ['required', 'date'],
+            'duration_minutes' => ['nullable', 'integer', 'min:15', 'max:480'],
+            'type' => ['required', Rule::in(['operation', 'emergency'])],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $appointment = $this->appointmentService->book([
+            'patient_id' => $validated['patient_id'],
+            'doctor_id' => $validated['doctor_id'],
+            'scheduled_at' => $validated['scheduled_at'],
+            'duration_minutes' => $validated['duration_minutes'] ?? 60,
+            'type' => $validated['type'],
+            'notes' => $validated['notes'] ?? null,
+        ], $request->user());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Operation scheduled successfully.',
+            'operation' => $appointment->load(['patient.user', 'doctor.user']),
+        ], 201);
+    }
+
+    /**
+     * Start an operation in the theatre (Doctors & Admins only).
+     */
+    public function start(Request $request, Appointment $appointment): JsonResponse
+    {
+        $this->authorizeOperationManagement($request);
+
+        $updated = $this->appointmentService->startConsultation($appointment);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Operation started in theatre.',
+            'status' => $updated->status,
+        ]);
+    }
+
+    /**
+     * Mark an operation as completed (Doctors & Admins only).
+     */
+    public function complete(Request $request, Appointment $appointment): JsonResponse
+    {
+        $this->authorizeOperationManagement($request);
+
+        $validated = $request->validate([
+            'diagnosis' => ['nullable', 'string', 'max:1000'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $updated = $this->appointmentService->complete(
+            $appointment,
+            $validated['diagnosis'] ?? null,
+            $validated['notes'] ?? null
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Operation completed.',
+            'status' => $updated->status,
+        ]);
+    }
+
+    /**
+     * Cancel an operation case (Doctors & Admins only).
+     */
+    public function cancel(Request $request, Appointment $appointment): JsonResponse
+    {
+        $this->authorizeOperationManagement($request);
+
+        $validated = $request->validate([
+            'reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $updated = $this->appointmentService->cancel($appointment, $validated['reason'] ?? null);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Operation cancelled and logged.',
+            'status' => $updated->status,
+        ]);
+    }
+
+    /**
+     * Ensure only doctors and admins can modify operation schedules.
+     */
+    private function authorizeOperationManagement(?Request $request = null): void
+    {
+        $user = $request?->user() ?? auth()->user();
+
+        abort_unless($user?->canManageOperations(), 403);
     }
 }

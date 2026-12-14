@@ -151,6 +151,9 @@ class OperationScheduleControllerTest extends TestCase
 
     public function test_can_switch_tabs_between_appointments_and_operations(): void
     {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+
         // 1. Visit appointments: link to operations exists and appointments tab is active
         $resAppt = $this->get('/appointments');
         $resAppt->assertStatus(200);
@@ -162,5 +165,76 @@ class OperationScheduleControllerTest extends TestCase
         $resOp->assertStatus(200);
         $resOp->assertSee('Operation Schedule');
         $resOp->assertSee('Appointments');
+    }
+
+    public function test_doctors_and_admins_can_schedule_and_update_operations(): void
+    {
+        $patient = Patient::factory()->create();
+        $doctor = Doctor::factory()->create();
+        $scheduledAt = now()->setHour(10)->setMinute(0)->setSecond(0);
+
+        foreach (['doctor', 'admin'] as $index => $role) {
+            $user = User::factory()->create(['role' => $role]);
+            $slot = $scheduledAt->copy()->addHours($index * 2);
+
+            $viewRes = $this->actingAs($user)->get('/operations');
+            $viewRes->assertOk();
+            $viewRes->assertSee('+ Schedule Operation');
+            $viewRes->assertDontSee('View-Only Access');
+
+            $storeRes = $this->actingAs($user)->postJson('/operations', [
+                'patient_id' => $patient->id,
+                'doctor_id' => $doctor->id,
+                'scheduled_at' => $slot->format('Y-m-d H:i:s'),
+                'duration_minutes' => 60,
+                'type' => 'operation',
+                'notes' => 'Scheduled by '.$role,
+            ]);
+            $storeRes->assertCreated();
+            $opId = $storeRes->json('operation.id');
+
+            $this->actingAs($user)->patchJson("/operations/{$opId}/start")->assertOk();
+            $this->assertEquals('in_progress', Appointment::findOrFail($opId)->status);
+
+            $this->actingAs($user)->patchJson("/operations/{$opId}/complete", [
+                'diagnosis' => 'Successful procedure',
+            ])->assertOk();
+            $this->assertEquals('completed', Appointment::findOrFail($opId)->status);
+        }
+    }
+
+    public function test_reception_and_other_staff_have_view_only_operation_schedule_access(): void
+    {
+        $patient = Patient::factory()->create();
+        $doctor = Doctor::factory()->create();
+        $operation = Appointment::factory()->for($patient)->for($doctor)->create([
+            'scheduled_at' => now()->setHour(12)->setMinute(0)->setSecond(0),
+            'queue_number' => 1,
+            'type' => 'operation',
+            'status' => 'scheduled',
+        ]);
+
+        foreach (['receptionist', 'nurse', 'lab_technician', 'pharmacist', 'cashier'] as $role) {
+            $user = User::factory()->create(['role' => $role]);
+
+            $viewRes = $this->actingAs($user)->get('/operations');
+            $viewRes->assertOk();
+            $viewRes->assertSee('View-Only Access');
+            $viewRes->assertSee($patient->user->full_name);
+            $viewRes->assertDontSee('+ Schedule Operation');
+            $viewRes->assertDontSee('Start OR');
+
+            $this->actingAs($user)->postJson('/operations', [
+                'patient_id' => $patient->id,
+                'doctor_id' => $doctor->id,
+                'scheduled_at' => now()->addDays(2)->format('Y-m-d H:i:s'),
+                'duration_minutes' => 60,
+                'type' => 'operation',
+            ])->assertForbidden();
+
+            $this->actingAs($user)->patchJson("/operations/{$operation->id}/start")->assertForbidden();
+            $this->actingAs($user)->patchJson("/operations/{$operation->id}/complete")->assertForbidden();
+            $this->actingAs($user)->patchJson("/operations/{$operation->id}/cancel")->assertForbidden();
+        }
     }
 }

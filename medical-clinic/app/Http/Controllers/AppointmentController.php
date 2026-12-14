@@ -117,26 +117,21 @@ class AppointmentController extends Controller
             'cancelled' => (clone $kpiQuery)->where('status', 'cancelled')->count(),
         ];
 
+        $canManage = $request->user()?->canManageAppointments() ?? false;
+
         // Format appointments for dynamic JSON feed
         if ($request->wantsJson() || $request->query('feed') === '1') {
-            $data = $appointments->map(function (Appointment $appt) use ($calcWaitTelemetry) {
-                // Extract cancellation reason from notes if present
-                $cancellationReason = '';
-                if ($appt->status === 'cancelled' && $appt->notes) {
-                    if (preg_match('/Cancellation reason:\s*(.*)/i', $appt->notes, $matches)) {
-                        $cancellationReason = trim($matches[1]);
-                    } else {
-                        $cancellationReason = $appt->notes;
-                    }
-                }
+            $feedAppointments = $canManage
+                ? $appointments
+                : $appointments->whereIn('status', ['in_progress', 'waiting', 'scheduled'])->values();
 
+            $data = $feedAppointments->map(function (Appointment $appt) use ($calcWaitTelemetry, $canManage) {
                 $telemetry = $calcWaitTelemetry($appt);
 
-                return [
+                $payload = [
                     'id' => $appt->id,
                     'queue_number' => sprintf('%02d', $appt->queue_number),
                     'patient_name' => $appt->patient?->user?->full_name ?? 'Unknown Patient',
-                    'mrn' => $appt->patient?->mrn ?? 'N/A',
                     'scheduled_time' => Carbon::parse($appt->scheduled_at)->format('H:i'),
                     'scheduled_date' => Carbon::parse($appt->scheduled_at)->toDateString(),
                     'scheduled_datetime' => Carbon::parse($appt->scheduled_at)->format('Y-m-d\TH:i'),
@@ -150,10 +145,25 @@ class AppointmentController extends Controller
                     'wait_minutes' => $telemetry['wait_minutes'],
                     'type' => ucfirst($appt->type),
                     'status' => $appt->status,
-                    'cancellation_reason' => $cancellationReason,
-                    'diagnosis' => $appt->diagnosis,
-                    'notes' => $appt->notes,
                 ];
+
+                if ($canManage) {
+                    $cancellationReason = '';
+                    if ($appt->status === 'cancelled' && $appt->notes) {
+                        if (preg_match('/Cancellation reason:\s*(.*)/i', $appt->notes, $matches)) {
+                            $cancellationReason = trim($matches[1]);
+                        } else {
+                            $cancellationReason = $appt->notes;
+                        }
+                    }
+
+                    $payload['mrn'] = $appt->patient?->mrn ?? 'N/A';
+                    $payload['cancellation_reason'] = $cancellationReason;
+                    $payload['diagnosis'] = $appt->diagnosis;
+                    $payload['notes'] = $appt->notes;
+                }
+
+                return $payload;
             });
 
             return response()->json([
@@ -162,6 +172,13 @@ class AppointmentController extends Controller
                 'kpis' => $kpis,
                 'appointments' => $data,
             ]);
+        }
+
+        if (! $canManage) {
+            return view('appointments.lobby', compact(
+                'appointments',
+                'selectedDate'
+            ));
         }
 
         $doctors = Doctor::with(['user', 'department'])->get();
@@ -181,10 +198,22 @@ class AppointmentController extends Controller
     }
 
     /**
+     * Ensure only admin or receptionist accounts can mutate appointments.
+     */
+    private function authorizeManagement(?Request $request = null): void
+    {
+        $user = $request?->user() ?? auth()->user();
+
+        abort_unless($user?->canManageAppointments(), 403);
+    }
+
+    /**
      * Book a new appointment via the service.
      */
     public function store(StoreAppointmentRequest $request): JsonResponse|RedirectResponse
     {
+        $this->authorizeManagement($request);
+
         $appointment = $this->appointmentService->book($request->validated(), auth()->user());
 
         if ($request->wantsJson()) {
@@ -204,6 +233,8 @@ class AppointmentController extends Controller
      */
     public function checkIn(Appointment $appointment): JsonResponse
     {
+        $this->authorizeManagement();
+
         $updated = $this->appointmentService->checkIn($appointment);
 
         return response()->json([
@@ -218,6 +249,8 @@ class AppointmentController extends Controller
      */
     public function start(Appointment $appointment): JsonResponse
     {
+        $this->authorizeManagement();
+
         $updated = $this->appointmentService->startConsultation($appointment);
 
         return response()->json([
@@ -232,6 +265,8 @@ class AppointmentController extends Controller
      */
     public function complete(Request $request, Appointment $appointment): JsonResponse
     {
+        $this->authorizeManagement($request);
+
         $request->validate([
             'diagnosis' => ['nullable', 'string', 'max:1000'],
             'notes' => ['nullable', 'string', 'max:2000'],
@@ -257,6 +292,8 @@ class AppointmentController extends Controller
      */
     public function cancel(Request $request, Appointment $appointment): JsonResponse
     {
+        $this->authorizeManagement($request);
+
         $request->validate([
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
@@ -275,6 +312,8 @@ class AppointmentController extends Controller
      */
     public function reschedule(Request $request, Appointment $appointment): JsonResponse
     {
+        $this->authorizeManagement($request);
+
         $validated = $request->validate([
             'doctor_id' => ['required', 'exists:doctors,id'],
             'scheduled_at' => ['required', 'date'],

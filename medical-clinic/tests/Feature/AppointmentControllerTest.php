@@ -422,4 +422,112 @@ class AppointmentControllerTest extends TestCase
         $this->get('/users?from=abc')->assertSessionHasErrors('from');
         $this->get('/dashboard?from=abc')->assertSessionHasErrors('from');
     }
+
+    public function test_admin_can_access_full_appointment_management_board(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->get('/appointments');
+
+        $response->assertOk();
+        $response->assertSee('Live Appointment Queue Board');
+        $response->assertSee('Book Appointment');
+    }
+
+    public function test_non_reception_and_non_admin_roles_see_only_tv_lobby_view(): void
+    {
+        $patient = Patient::factory()->create();
+        $doctor = Doctor::factory()->create();
+
+        Appointment::factory()
+            ->for($patient)
+            ->for($doctor)
+            ->create([
+                'scheduled_at' => now()->setHour(10)->setMinute(0)->setSecond(0),
+                'queue_number' => 7,
+                'status' => 'waiting',
+            ]);
+
+        foreach (['doctor', 'nurse', 'lab_technician', 'pharmacist', 'cashier', 'patient'] as $role) {
+            $user = User::factory()->create(['role' => $role]);
+
+            $response = $this->actingAs($user)->get('/appointments');
+
+            $response->assertOk();
+            $response->assertViewIs('appointments.lobby');
+            $response->assertSee('Waiting Lobby Monitor');
+            $response->assertSee('goBackFromLobby()');
+            $response->assertSee('← Back');
+            $response->assertSee($patient->user->full_name);
+            $response->assertSee('#07');
+            $response->assertDontSee('Live Appointment Queue Board');
+            $response->assertDontSee('Book Appointment');
+            $response->assertDontSee($patient->mrn);
+        }
+    }
+
+    public function test_non_reception_and_non_admin_users_cannot_mutate_appointments(): void
+    {
+        $patient = Patient::factory()->create();
+        $doctor = Doctor::factory()->create();
+        $appointment = Appointment::factory()
+            ->for($patient)
+            ->for($doctor)
+            ->create([
+                'scheduled_at' => now()->addHour(),
+                'queue_number' => 1,
+                'status' => 'scheduled',
+            ]);
+
+        $nurse = User::factory()->create(['role' => 'nurse']);
+
+        $this->actingAs($nurse)->postJson('/appointments', [
+            'patient_id' => $patient->id,
+            'doctor_id' => $doctor->id,
+            'scheduled_at' => now()->addDays(2)->format('Y-m-d H:i:s'),
+            'duration_minutes' => 15,
+            'type' => 'consultation',
+        ])->assertForbidden();
+
+        $this->actingAs($nurse)->patchJson("/appointments/{$appointment->id}/check-in")->assertForbidden();
+        $this->actingAs($nurse)->patchJson("/appointments/{$appointment->id}/start")->assertForbidden();
+        $this->actingAs($nurse)->patchJson("/appointments/{$appointment->id}/complete")->assertForbidden();
+        $this->actingAs($nurse)->patchJson("/appointments/{$appointment->id}/cancel")->assertForbidden();
+        $this->actingAs($nurse)->patchJson("/appointments/{$appointment->id}/reschedule", [
+            'doctor_id' => $doctor->id,
+            'scheduled_at' => now()->addDays(3)->format('Y-m-d H:i:s'),
+        ])->assertForbidden();
+    }
+
+    public function test_lobby_json_feed_for_non_managers_omits_private_fields_and_inactive_visits(): void
+    {
+        $patient = Patient::factory()->create();
+        $doctor = Doctor::factory()->create();
+        $today = now()->toDateString();
+
+        Appointment::factory()->for($patient)->for($doctor)->create([
+            'scheduled_at' => now()->setHour(9)->setMinute(0)->setSecond(0),
+            'queue_number' => 1,
+            'status' => 'waiting',
+            'notes' => 'Confidential clinical note',
+        ]);
+        Appointment::factory()->for($patient)->for($doctor)->create([
+            'scheduled_at' => now()->setHour(11)->setMinute(0)->setSecond(0),
+            'queue_number' => 2,
+            'status' => 'cancelled',
+            'notes' => 'Cancellation reason: Private',
+        ]);
+
+        $doctorUser = User::factory()->create(['role' => 'doctor']);
+        $response = $this->actingAs($doctorUser)->getJson("/appointments?feed=1&date={$today}");
+
+        $response->assertOk();
+        $appointments = $response->json('appointments');
+        $this->assertCount(1, $appointments);
+        $this->assertEquals('waiting', $appointments[0]['status']);
+        $this->assertArrayNotHasKey('mrn', $appointments[0]);
+        $this->assertArrayNotHasKey('notes', $appointments[0]);
+        $this->assertArrayNotHasKey('diagnosis', $appointments[0]);
+        $this->assertArrayNotHasKey('cancellation_reason', $appointments[0]);
+    }
 }

@@ -95,6 +95,22 @@ class User extends Authenticatable
         return $this->canViewDoctorsDirectory() || $this->hasRole('doctor');
     }
 
+    /**
+     * Determine whether the user may manage appointments on the full queue board.
+     */
+    public function canManageAppointments(): bool
+    {
+        return $this->hasRole('admin', 'receptionist');
+    }
+
+    /**
+     * Determine whether the user may modify surgical schedules and operation cases.
+     */
+    public function canManageOperations(): bool
+    {
+        return $this->hasRole('admin', 'doctor');
+    }
+
     public function getFullNameAttribute(): string
     {
         return "{$this->first_name} {$this->last_name}";
