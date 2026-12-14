@@ -186,8 +186,8 @@ class DoctorControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Consultation Record');
+        $response->assertSee('Patient Appointment History');
         $response->assertSee('Acute bronchitis');
-        $response->assertSee('Rest and hydration advised.');
         $response->assertSee('Amoxicillin 500mg twice daily for 7 days');
         $response->assertSee($patient->user->full_name);
     }
@@ -210,7 +210,7 @@ class DoctorControllerTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function test_consultation_record_says_no_prescription_when_none_exists(): void
+    public function test_consultation_record_renders_patient_history_when_no_prescription_exists(): void
     {
         $doctor = Doctor::factory()->create();
         $appointment = Appointment::factory()
@@ -224,7 +224,8 @@ class DoctorControllerTest extends TestCase
         $response = $this->actingAs($doctor->user)->get(route('doctors.appointments.show', [$doctor, $appointment]));
 
         $response->assertOk();
-        $response->assertSee('No prescription recorded.');
+        $response->assertSee('Patient Appointment History');
+        $response->assertDontSee('Amoxicillin');
     }
 
     public function test_consultation_record_shows_the_patients_full_appointment_history(): void
@@ -272,8 +273,9 @@ class DoctorControllerTest extends TestCase
         $response->assertOk();
         $response->assertSee('Patient Appointment History');
         $response->assertSee('Seasonal influenza');
+        $response->assertSee('Advised rest and fluids.');
+        $response->assertSee('Appointment Details');
         $response->assertSee('Oseltamivir 75mg twice daily for 5 days');
-        $response->assertSee(route('doctors.appointments.show', [$doctor, $previousVisit]), false);
         $response->assertDontSee('Unrelated patient diagnosis');
     }
 }

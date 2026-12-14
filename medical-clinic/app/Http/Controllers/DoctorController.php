@@ -77,12 +77,11 @@ class DoctorController extends Controller
             'patient.user',
             'doctor.user',
             'doctor.department',
-            'prescription.items.medicine',
         ]);
 
         $patientHistory = $appointment->patient
             ? $appointment->patient->appointments()
-                ->with(['doctor.user', 'doctor.department', 'prescription'])
+                ->with(['doctor.user', 'doctor.department', 'prescription.items.medicine'])
                 ->orderByDesc('scheduled_at')
                 ->get()
             : collect();
