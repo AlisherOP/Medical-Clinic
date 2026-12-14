@@ -26,7 +26,6 @@
   <!-- DIRECTORY BANNER -->
   <div class="bg-[#F3F1EA] p-4 rounded-xl border border-[#E2DFD5] flex flex-wrap items-center justify-between gap-4">
     <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-[#14241E] text-white flex items-center justify-center text-sm">🩺</div>
       <div>
         <p class="text-xs font-bold text-[#1C1C1B]">Physician Directory</p>
         <p class="text-[11px] text-[#6E716A]">
@@ -34,10 +33,6 @@
         </p>
       </div>
     </div>
-    <span class="px-3 py-1.5 rounded-lg bg-white border border-[#E6E4DD] text-[11px] font-semibold text-[#1C1C1B] flex items-center gap-1.5">
-      <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-      Clinical Staff Active
-    </span>
   </div>
 
   <!-- CLINIC KPI CARDS -->

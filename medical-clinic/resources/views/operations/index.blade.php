@@ -31,7 +31,6 @@
         onclick="fetchLiveMetrics()"
         class="px-4 py-2 rounded-lg bg-[#14241E] text-white font-semibold hover:bg-[#1E352C] transition flex items-center gap-1.5"
       >
-        <span>🔄</span>
         <span>Refresh Now</span>
       </button>
     </div>
@@ -40,7 +39,6 @@
   <!-- THEATRE STATUS BANNER -->
   <div class="bg-[#F3F1EA] p-4 rounded-xl border border-[#E2DFD5] flex flex-wrap items-center justify-between gap-4">
     <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-[#14241E] text-white flex items-center justify-center text-sm">🏥</div>
       <div>
         <p class="text-xs font-bold text-[#1C1C1B]">Operating Suite Telemetry</p>
         <p class="text-[11px] text-[#6E716A]">Continuous sync across scheduled surgical procedures, live theatre blocks, and postoperative updates.</p>
@@ -62,7 +60,6 @@
       <div>
         <div class="flex items-center justify-between mb-3">
           <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">1. Today's Caseload</span>
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F9EAEA] text-[#8B2626]">Emergency Priority</span>
         </div>
         <p class="text-3xl font-bold text-[#1C1C1B]" id="kpi-caseload-total">
           {{ $metrics['caseload']['total'] }} <span class="text-sm font-sans font-medium text-[#6E716A]">Cases</span>
@@ -83,7 +80,6 @@
       <div>
         <div class="flex items-center justify-between mb-3">
           <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">2. Today's Completed</span>
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Pending Active</span>
         </div>
         <p class="text-3xl font-bold text-[#14241E]" id="kpi-completed-count">
           {{ $metrics['completed']['completed'] }} <span class="text-sm font-sans font-medium text-[#6E716A]">Done</span>
@@ -104,7 +100,6 @@
       <div>
         <div class="flex items-center justify-between mb-3">
           <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">3. Today's Cancelled</span>
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F9EAEA] text-[#8B2626]">Audit Logs</span>
         </div>
         <p class="text-3xl font-bold text-[#8B2626]" id="kpi-cancelled-count">
           {{ $metrics['cancelled']['cancelled'] }} <span class="text-sm font-sans font-medium text-[#6E716A]">Cancelled</span>
@@ -122,7 +117,6 @@
       <div>
         <div class="flex items-center justify-between mb-3">
           <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">4. Theatre Utilization</span>
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Average Duration</span>
         </div>
         <p class="text-3xl font-bold text-[#1C1C1B]" id="kpi-utilization-rate">
           {{ $metrics['theatre_utilization']['rate'] }}%
@@ -162,19 +156,19 @@
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
       <div class="p-4 rounded-lg bg-[#F9F8F4] border border-[#E6E4DD]">
-        <p class="text-xs font-bold text-[#1C1C1B] mb-1">🚨 Emergency Priority Override</p>
+        <p class="text-xs font-bold text-[#1C1C1B] mb-1">Emergency Priority Override</p>
         <p class="text-[11px] text-[#6E716A]">
           Immediate booking slot allocation with audit recording. Elective cases are securely deferred with reason capture.
         </p>
       </div>
       <div class="p-4 rounded-lg bg-[#F9F8F4] border border-[#E6E4DD]">
-        <p class="text-xs font-bold text-[#1C1C1B] mb-1">🛡️ Immutable Audit Preservation</p>
+        <p class="text-xs font-bold text-[#1C1C1B] mb-1">Immutable Audit Preservation</p>
         <p class="text-[11px] text-[#6E716A]">
           Audit logs stored safely for every cancelled, modified, or delayed procedure with clinical timestamps.
         </p>
       </div>
       <div class="p-4 rounded-lg bg-[#F9F8F4] border border-[#E6E4DD]">
-        <p class="text-xs font-bold text-[#1C1C1B] mb-1">⚡ Theatre Utilization Telemetry</p>
+        <p class="text-xs font-bold text-[#1C1C1B] mb-1">Theatre Utilization Telemetry</p>
         <p class="text-[11px] text-[#6E716A]">
           Automated block utilization calculations based on total booked surgical minutes over standard operating capacity.
         </p>

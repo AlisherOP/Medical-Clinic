@@ -10,7 +10,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
       <div class="flex items-center justify-between mb-2">
         <span class="text-[11px] font-semibold text-[#6E716A]">Total Accounts</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Registered</span>
       </div>
       <p class="text-3xl font-bold text-[#1C1C1B]">{{ $stats['total'] }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Users across the clinic portal</p>
@@ -19,7 +18,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
       <div class="flex items-center justify-between mb-2">
         <span class="text-[11px] font-semibold text-[#6E716A]">Clinical Staff</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Staff</span>
       </div>
       <p class="text-3xl font-bold text-[#1C1C1B]">{{ $stats['staff'] }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Doctors, nurses, receptionists</p>
@@ -28,7 +26,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
       <div class="flex items-center justify-between mb-2">
         <span class="text-[11px] font-semibold text-[#6E716A]">Patients</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F3F1EA] text-[#1C1C1B]">Registry</span>
       </div>
       <p class="text-3xl font-bold text-[#1C1C1B]">{{ $stats['patients'] }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Registered clinic patients</p>
@@ -37,10 +34,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD]">
       <div class="flex items-center justify-between mb-2">
         <span class="text-[11px] font-semibold text-[#6E716A]">Online Now</span>
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-          Live
-        </span>
       </div>
       <p class="text-3xl font-bold text-emerald-700">{{ $stats['active_now'] }}</p>
       <p class="text-[11px] text-[#6E716A] mt-1">Active in last 15 minutes</p>
@@ -108,7 +101,6 @@
           href="{{ route('dashboard.export', request()->query()) }}"
           class="px-3.5 py-1.5 rounded-lg border border-[#E6E4DD] bg-white text-xs font-semibold text-[#1C1C1B] hover:bg-[#F9F8F4] transition flex items-center gap-1.5"
         >
-          <span>📄</span>
           <span>Export CSV</span>
         </a>
       </div>
