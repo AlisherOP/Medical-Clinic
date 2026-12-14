@@ -34,10 +34,12 @@
 
       <!-- Navigation Links -->
       <nav class="space-y-0.5 text-xs font-medium">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg bg-white/15 text-white font-semibold">
-          <span>⊞</span>
-          <span>Dashboard</span>
-        </a>
+        @if(auth()->user()?->canAccessDashboardSection())
+          <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg bg-white/15 text-white font-semibold">
+            <span>⊞</span>
+            <span>Dashboard</span>
+          </a>
+        @endif
         @if(auth()->user()?->canAccessDoctorsSection())
           <a href="{{ Route::has('doctors.index') ? route('doctors.index') : '#doctors' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
             <span>🩺</span>
@@ -60,10 +62,12 @@
           <span>📊</span>
           <span>Analytics</span>
         </a>
-        <a href="{{ route('users.index') }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
-          <span>👥</span>
-          <span>Users &amp; Entries</span>
-        </a>
+        @if(auth()->user()?->canAccessUsersSection())
+          <a href="{{ route('users.index') }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
+            <span>👥</span>
+            <span>Users &amp; Entries</span>
+          </a>
+        @endif
         <a href="{{ Route::has('audit-logs.index') ? route('audit-logs.index') : route('dashboard') . '#audit-logs' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('audit-logs.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
           <span>🛡</span>
           <span>Audit Logs</span>

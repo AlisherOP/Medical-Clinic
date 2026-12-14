@@ -15,6 +15,12 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DashboardController extends Controller
 {
+
+    private function ensureAdmin(Request $request): void
+    {
+        abort_unless($request->user()?->canAccessDashboardSection(), 403, 'Only administrators can access the Dashboard.');
+    }
+
     public function index(Request $request)
     {
         $request->validate([
