@@ -15,6 +15,12 @@ class AnalyticsController extends Controller
 {
     public function index(Request $request)
     {
+        abort_unless(
+            $request->user()?->canAccessAnalyticsSection(),
+            403,
+            'Only administrators and doctors can access Analytics.'
+        );
+
         $days = (int) $request->input('days', 14);
         if (! in_array($days, [7, 14, 30], true)) {
             $days = 14;

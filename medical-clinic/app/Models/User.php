@@ -111,6 +111,14 @@ class User extends Authenticatable
         return $this->hasRole('admin');
     }
 
+    /**
+     * Determine whether the user may open the Analytics section of the app.
+     */
+    public function canAccessAnalyticsSection(): bool
+    {
+        return $this->hasRole('admin', 'doctor');
+    }
+
     public function getFullNameAttribute(): string
     {
         return "{$this->first_name} {$this->last_name}";
