@@ -265,7 +265,7 @@ class AppointmentController extends Controller
      */
     public function complete(Request $request, Appointment $appointment): JsonResponse
     {
-        $this->authorizeManagement($request);
+        $this->authorizeClinicalAction($request, $appointment);
 
         $request->validate([
             'diagnosis' => ['nullable', 'string', 'max:1000'],
@@ -292,7 +292,7 @@ class AppointmentController extends Controller
      */
     public function cancel(Request $request, Appointment $appointment): JsonResponse
     {
-        $this->authorizeManagement($request);
+        $this->authorizeClinicalAction($request, $appointment);
 
         $request->validate([
             'reason' => ['nullable', 'string', 'max:500'],
@@ -328,5 +328,23 @@ class AppointmentController extends Controller
             'message' => "Appointment rescheduled to {$updated->scheduled_at->format('M d, Y H:i')}.",
             'appointment' => $updated->load(['patient.user', 'doctor.user']),
         ]);
+    }
+
+    /**
+     * Allow queue managers, or the appointment's own doctor, to complete or cancel it.
+     */
+    private function authorizeClinicalAction(Request $request, Appointment $appointment): void
+    {
+        $user = $request->user();
+
+        if ($user?->canManageAppointments()) {
+            return;
+        }
+
+        $isOwnAppointment = $user?->hasRole('doctor')
+            && $user->doctor !== null
+            && $appointment->doctor_id === $user->doctor->id;
+
+        abort_unless($isOwnAppointment, 403);
     }
 }

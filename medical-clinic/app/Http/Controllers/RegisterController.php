@@ -31,7 +31,7 @@ class RegisterController extends Controller
     public function create(): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route('appointments.index');
+            return redirect()->route(Auth::user()->homeRouteName());
         }
 
         return view('auth.register', [
@@ -65,7 +65,7 @@ class RegisterController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('appointments.index')
+        return redirect()->route($user->homeRouteName())
             ->with('success', "Welcome, {$user->first_name}! Your staff account has been created.");
     }
 }

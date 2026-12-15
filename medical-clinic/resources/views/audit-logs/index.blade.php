@@ -3,13 +3,6 @@
 @section('title', 'QMS — System Audit Logs')
 @section('header_title', 'System Audit Logs')
 
-@section('header_badge')
-  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#EEF2EC] text-[#14241E] border border-[#D4DDD0]">
-    <span class="w-1.5 h-1.5 rounded-full bg-[#2E6F56]"></span>
-    {{ $counts['all'] }} Recorded Events
-  </span>
-@endsection
-
 @section('header_actions')
   <a
     href="{{ route('audit-logs.index') }}"
@@ -53,7 +46,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
       <div class="flex items-center justify-between gap-2 mb-3">
         <span class="text-sm font-semibold text-[#3A3E3A]">Total Trail Entries</span>
-        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Archive</span>
       </div>
       <p class="text-4xl font-bold tracking-tight text-[#14241E]">{{ $counts['all'] }}</p>
       <p class="text-xs text-[#5C615B] mt-1.5">{{ $todayCount }} events recorded today</p>
@@ -62,7 +54,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
       <div class="flex items-center justify-between gap-2 mb-3">
         <span class="text-sm font-semibold text-[#3A3E3A]">Appointment Events</span>
-        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Queue</span>
       </div>
       <p class="text-4xl font-bold tracking-tight text-[#14241E]">{{ $counts['appointments'] }}</p>
       <p class="text-xs text-[#5C615B] mt-1.5">Bookings, check-ins &amp; status changes</p>
@@ -71,7 +62,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
       <div class="flex items-center justify-between gap-2 mb-3">
         <span class="text-sm font-semibold text-[#3A3E3A]">Account &amp; Role Logs</span>
-        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Registry</span>
       </div>
       <p class="text-4xl font-bold tracking-tight text-[#14241E]">{{ $counts['users'] }}</p>
       <p class="text-xs text-[#5C615B] mt-1.5">Staff &amp; patient account activity</p>
@@ -80,7 +70,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
       <div class="flex items-center justify-between gap-2 mb-3">
         <span class="text-sm font-semibold text-[#3A3E3A]">Ward &amp; Billing Logs</span>
-        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Operations</span>
       </div>
       <p class="text-4xl font-bold tracking-tight text-[#14241E]">{{ $counts['beds'] + $counts['billing'] }}</p>
       <p class="text-xs text-[#5C615B] mt-1.5">{{ $counts['beds'] }} ward · {{ $counts['billing'] }} billing</p>

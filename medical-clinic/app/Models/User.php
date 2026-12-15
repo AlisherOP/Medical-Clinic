@@ -96,6 +96,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Determine whether the user may manage appointments on the full queue board.
+     */
+    public function canManageAppointments(): bool
+    {
+        return $this->hasRole('admin', 'receptionist');
+    }
+
+    /**
+     * Determine whether the user may modify surgical schedules and operation cases.
+     */
+    public function canManageOperations(): bool
+    {
+        return $this->hasRole('admin', 'doctor');
+    }
+
+    /**
      * Determine whether the user may open the Dashboard section of the app.
      */
     public function canAccessDashboardSection(): bool
@@ -125,6 +141,22 @@ class User extends Authenticatable
     public function canAccessAuditLogsSection(): bool
     {
         return $this->hasRole('admin');
+    }
+
+    /**
+     * Route name of the page this user lands on after signing in.
+     *
+     * Roles without queue management only get the full-screen lobby on appointments.index,
+     * which has no sidebar, so they are sent to a page with navigation instead.
+     */
+    public function homeRouteName(): string
+    {
+        return match (true) {
+            $this->canAccessDashboardSection() => 'dashboard',
+            $this->canManageAppointments() => 'appointments.index',
+            $this->hasRole('doctor') => 'doctors.index',
+            default => 'operations.index',
+        };
     }
 
     public function getFullNameAttribute(): string

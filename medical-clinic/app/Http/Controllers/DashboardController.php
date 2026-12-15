@@ -15,7 +15,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DashboardController extends Controller
 {
-
     private function ensureAdmin(Request $request): void
     {
         abort_unless($request->user()?->canAccessDashboardSection(), 403, 'Only administrators can access the Dashboard.');
@@ -23,6 +22,8 @@ class DashboardController extends Controller
 
     public function index(Request $request)
     {
+        $this->ensureAdmin($request);
+
         $request->validate([
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date'],
@@ -278,6 +279,8 @@ class DashboardController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
+        $this->ensureAdmin($request);
+
         $request->validate([
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date'],
@@ -360,6 +363,8 @@ class DashboardController extends Controller
 
     public function broadcast(Request $request)
     {
+        $this->ensureAdmin($request);
+
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:280'],
         ]);
@@ -381,8 +386,10 @@ class DashboardController extends Controller
         return redirect()->route('dashboard')->with('status', 'Clinic alert broadcast to all active stations.');
     }
 
-    public function dismissBroadcast()
+    public function dismissBroadcast(Request $request)
     {
+        $this->ensureAdmin($request);
+
         Cache::forget('qms_active_broadcast');
 
         return redirect()->route('dashboard');

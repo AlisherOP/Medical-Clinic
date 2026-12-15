@@ -9,7 +9,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
       <div class="flex items-center justify-between gap-2 mb-3">
         <span class="text-sm font-semibold text-[#3A3E3A]">Total Accounts</span>
-        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Registered</span>
       </div>
       <p class="text-4xl font-bold tracking-tight text-[#14241E]">{{ $stats['total'] }}</p>
       <p class="text-xs text-[#5C615B] mt-1.5">Users across the clinic portal</p>
@@ -18,7 +17,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
       <div class="flex items-center justify-between gap-2 mb-3">
         <span class="text-sm font-semibold text-[#3A3E3A]">Clinical Staff</span>
-        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Staff</span>
       </div>
       <p class="text-4xl font-bold tracking-tight text-[#14241E]">{{ $stats['staff'] }}</p>
       <p class="text-xs text-[#5C615B] mt-1.5">Doctors, nurses, receptionists</p>
@@ -27,7 +25,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
       <div class="flex items-center justify-between gap-2 mb-3">
         <span class="text-sm font-semibold text-[#3A3E3A]">Patients</span>
-        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#F3F1EA] text-[#1C1C1B] shrink-0">Registry</span>
       </div>
       <p class="text-4xl font-bold tracking-tight text-[#14241E]">{{ $stats['patients'] }}</p>
       <p class="text-xs text-[#5C615B] mt-1.5">Registered clinic patients</p>
@@ -36,10 +33,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
       <div class="flex items-center justify-between gap-2 mb-3">
         <span class="text-sm font-semibold text-[#3A3E3A]">Online Now</span>
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#2E6F56] border border-[#D4DDD0] shrink-0">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#2E6F56] animate-pulse"></span>
-          Live
-        </span>
       </div>
       <p class="text-4xl font-bold tracking-tight text-[#2E6F56]">{{ $stats['active_now'] }}</p>
       <p class="text-xs text-[#5C615B] mt-1.5">Active in last 15 minutes</p>

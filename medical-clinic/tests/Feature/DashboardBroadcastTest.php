@@ -16,6 +16,7 @@ class DashboardBroadcastTest extends TestCase
         Cache::forget('qms_active_broadcast');
 
         $user = User::factory()->create([
+            'role' => 'admin',
             'first_name' => 'Dr. Elena',
             'last_name' => 'Vasiliev',
         ]);
@@ -46,7 +47,7 @@ class DashboardBroadcastTest extends TestCase
             'sent_at' => '12:00',
         ]);
 
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'admin']);
 
         $response = $this->actingAs($user)->delete('/dashboard/broadcast');
         $response->assertRedirect(route('dashboard'));
@@ -55,5 +56,21 @@ class DashboardBroadcastTest extends TestCase
 
         $dashResponse = $this->actingAs($user)->get('/dashboard');
         $dashResponse->assertDontSee('Test alert to be dismissed');
+    }
+
+    public function test_non_admin_cannot_broadcast_or_dismiss_alerts(): void
+    {
+        Cache::put('qms_active_broadcast', [
+            'message' => 'Existing alert',
+            'sender' => 'Admin Station',
+            'sent_at' => '12:00',
+        ]);
+
+        $nurse = User::factory()->create(['role' => 'nurse']);
+
+        $this->actingAs($nurse)->post('/dashboard/broadcast', ['message' => 'Spoofed alert'])->assertForbidden();
+        $this->actingAs($nurse)->delete('/dashboard/broadcast')->assertForbidden();
+
+        $this->assertSame('Existing alert', Cache::get('qms_active_broadcast')['message']);
     }
 }

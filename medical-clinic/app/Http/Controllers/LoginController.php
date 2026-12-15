@@ -15,7 +15,7 @@ class LoginController extends Controller
     public function create(): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route('appointments.index');
+            return redirect()->route(Auth::user()->homeRouteName());
         }
 
         return view('auth.login');
@@ -39,7 +39,7 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('appointments.index'));
+        return redirect()->intended(route($request->user()->homeRouteName()));
     }
 
     /**

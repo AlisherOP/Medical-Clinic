@@ -419,8 +419,10 @@ class AppointmentControllerTest extends TestCase
     public function test_invalid_date_filter_returns_validation_error_instead_of_server_error(): void
     {
         $this->getJson('/appointments?date=not-a-date')->assertStatus(422)->assertJsonValidationErrors(['date']);
-        $this->get('/users?from=abc')->assertSessionHasErrors('from');
-        $this->get('/dashboard?from=abc')->assertSessionHasErrors('from');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get('/users?from=abc')->assertSessionHasErrors('from');
+        $this->actingAs($admin)->get('/dashboard?from=abc')->assertSessionHasErrors('from');
     }
 
     public function test_admin_can_access_full_appointment_management_board(): void
@@ -529,5 +531,68 @@ class AppointmentControllerTest extends TestCase
         $this->assertArrayNotHasKey('notes', $appointments[0]);
         $this->assertArrayNotHasKey('diagnosis', $appointments[0]);
         $this->assertArrayNotHasKey('cancellation_reason', $appointments[0]);
+    }
+
+    public function test_doctor_can_complete_and_cancel_their_own_appointments(): void
+    {
+        $doctor = Doctor::factory()->create();
+        $inConsultation = Appointment::factory()->for(Patient::factory())->for($doctor)->create([
+            'scheduled_at' => now(),
+            'queue_number' => 1,
+            'status' => 'in_progress',
+        ]);
+        $upcoming = Appointment::factory()->for(Patient::factory())->for($doctor)->create([
+            'scheduled_at' => now()->addHour(),
+            'queue_number' => 2,
+            'status' => 'scheduled',
+        ]);
+
+        $this->actingAs($doctor->user)->patchJson("/appointments/{$inConsultation->id}/complete", [
+            'diagnosis' => 'Seasonal allergy',
+            'prescribed_medicine' => 'Cetirizine 10mg once daily',
+        ])->assertOk();
+
+        $this->actingAs($doctor->user)->patchJson("/appointments/{$upcoming->id}/cancel", [
+            'reason' => 'Doctor unavailable',
+        ])->assertOk();
+
+        $this->assertSame('completed', $inConsultation->fresh()->status);
+        $this->assertSame('Seasonal allergy', $inConsultation->fresh()->diagnosis);
+        $this->assertSame('cancelled', $upcoming->fresh()->status);
+    }
+
+    public function test_doctor_cannot_complete_or_cancel_another_doctors_appointment(): void
+    {
+        $doctor = Doctor::factory()->create();
+        $otherDoctorsAppointment = Appointment::factory()->for(Patient::factory())->for(Doctor::factory())->create([
+            'scheduled_at' => now(),
+            'queue_number' => 1,
+            'status' => 'in_progress',
+        ]);
+
+        $this->actingAs($doctor->user)->patchJson("/appointments/{$otherDoctorsAppointment->id}/complete", [
+            'diagnosis' => 'Should not be saved',
+        ])->assertForbidden();
+        $this->actingAs($doctor->user)->patchJson("/appointments/{$otherDoctorsAppointment->id}/cancel")->assertForbidden();
+
+        $this->assertSame('in_progress', $otherDoctorsAppointment->fresh()->status);
+    }
+
+    public function test_doctor_still_cannot_book_or_call_in_patients(): void
+    {
+        $doctor = Doctor::factory()->create();
+        $appointment = Appointment::factory()->for(Patient::factory())->for($doctor)->create([
+            'scheduled_at' => now()->addHour(),
+            'queue_number' => 1,
+            'status' => 'waiting',
+        ]);
+
+        $this->actingAs($doctor->user)->patchJson("/appointments/{$appointment->id}/start")->assertForbidden();
+        $this->actingAs($doctor->user)->postJson('/appointments', [
+            'patient_id' => Patient::factory()->create()->id,
+            'doctor_id' => $doctor->id,
+            'type' => 'consultation',
+            'scheduled_at' => now()->addDay()->toDateTimeString(),
+        ])->assertForbidden();
     }
 }

@@ -24,10 +24,14 @@
   @php
     $activeAppointments = $appointments->where('status', 'in_progress')->values();
     $queueAppointments = $appointments->whereIn('status', ['waiting', 'scheduled'])->values();
+    // Going "back" to the login or register page would bounce straight to this lobby again
     $previousUrl = url()->previous();
-    $fallbackBackUrl = ($previousUrl && $previousUrl !== url()->current())
+    $previousIsUsable = $previousUrl
+      && $previousUrl !== url()->current()
+      && ! in_array(strtok($previousUrl, '?'), [route('login'), route('register')], true);
+    $fallbackBackUrl = $previousIsUsable
       ? $previousUrl
-      : (auth()->user()?->hasRole('doctor') ? route('doctors.index') : route('operations.index'));
+      : route(auth()->user()?->homeRouteName() ?? 'operations.index');
   @endphp
 
   <!-- Lobby Top Bar -->
@@ -180,11 +184,6 @@
     function goBackFromLobby() {
       if (document.fullscreenElement) {
         document.exitFullscreen?.().catch(() => {});
-      }
-
-      if (window.history.length > 1) {
-        window.history.back();
-        return;
       }
 
       window.location.href = fallbackBackUrl;

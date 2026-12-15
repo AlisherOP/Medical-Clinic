@@ -6,6 +6,12 @@
       "runtimeExecutable": "bash",
       "runtimeArgs": ["-c", "DB_DATABASE=medical_clinic_testing php artisan serve --port=8001"],
       "port": 8001
+    },
+    {
+      "name": "deck-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8090", "--bind", "127.0.0.1", "--directory", "/tmp/claude-1000/-home-student-Documents-Back-end-UCA-Docs-Medical-Clinic-medical-clinic/80e58ddf-2320-4e14-8d01-be4c3295f5d3/scratchpad"],
+      "port": 8090
     }
   ]
 }

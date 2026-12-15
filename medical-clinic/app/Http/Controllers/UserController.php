@@ -17,7 +17,7 @@ class UserController extends Controller
     public function index(Request $request): View
     {
         abort_unless($request->user()?->canAccessUsersSection(), 403, 'Only administrators can access Users & Entries.');
-        
+
         $searchInput = trim((string) $request->input('search', ''));
         $roleInput = strtolower(trim((string) $request->input('role', 'all')));
         $request->validate([

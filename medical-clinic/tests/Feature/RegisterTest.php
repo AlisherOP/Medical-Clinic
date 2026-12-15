@@ -32,7 +32,7 @@ class RegisterTest extends TestCase
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertRedirect(route('appointments.index'));
+        $response->assertRedirect(route('operations.index'));
         $this->assertAuthenticated();
 
         $user = User::where('email', 'jane.doe@clinic.test')->firstOrFail();

@@ -21,7 +21,7 @@ class UserControllerTest extends TestCase
     public function test_authenticated_staff_can_view_users_page(): void
     {
         $staff = User::factory()->create([
-            'role' => 'receptionist',
+            'role' => 'admin',
             'first_name' => 'Receptionist',
             'last_name' => 'One',
         ]);
@@ -73,7 +73,7 @@ class UserControllerTest extends TestCase
 
     public function test_users_can_be_searched(): void
     {
-        $staff = User::factory()->create(['role' => 'nurse']);
+        $staff = User::factory()->create(['role' => 'admin']);
         User::factory()->create([
             'first_name' => 'UniqueSearchableFirstName',
             'last_name' => 'Person',
@@ -90,5 +90,12 @@ class UserControllerTest extends TestCase
         $response->assertOk();
         $response->assertSee('UniqueSearchableFirstName');
         $response->assertDontSee('Other Unrelated');
+    }
+
+    public function test_non_admin_staff_cannot_view_users_page(): void
+    {
+        $receptionist = User::factory()->create(['role' => 'receptionist']);
+
+        $this->actingAs($receptionist)->get('/users')->assertForbidden();
     }
 }

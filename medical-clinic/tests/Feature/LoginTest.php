@@ -23,7 +23,7 @@ class LoginTest extends TestCase
 
     public function test_authenticated_user_is_redirected_away_from_login_page(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'receptionist']);
 
         $response = $this->actingAs($user)->get('/login');
 
@@ -33,6 +33,7 @@ class LoginTest extends TestCase
     public function test_user_can_log_in_with_valid_credentials(): void
     {
         $user = User::factory()->create([
+            'role' => 'admin',
             'email' => 'admin@clinic.test',
         ]);
 
@@ -41,7 +42,7 @@ class LoginTest extends TestCase
             'password' => 'password',
         ]);
 
-        $response->assertRedirect(route('appointments.index'));
+        $response->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($user);
     }
 
@@ -69,5 +70,25 @@ class LoginTest extends TestCase
 
         $response->assertRedirect('/login');
         $this->assertGuest();
+    }
+
+    public function test_each_role_lands_on_a_page_with_navigation_after_login(): void
+    {
+        $expectedHomes = [
+            'admin' => 'dashboard',
+            'receptionist' => 'appointments.index',
+            'doctor' => 'doctors.index',
+            'nurse' => 'operations.index',
+            'cashier' => 'operations.index',
+        ];
+
+        foreach ($expectedHomes as $role => $routeName) {
+            $user = User::factory()->create(['role' => $role]);
+
+            $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+                ->assertRedirect(route($routeName));
+
+            $this->post('/logout');
+        }
     }
 }

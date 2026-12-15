@@ -30,7 +30,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/', function (Request $request) {
         if (! $request->user()?->canAccessDashboardSection()) {
-            return redirect()->route('appointments.index');
+            return redirect()->route($request->user()->homeRouteName());
         }
 
         return app(DashboardController::class)->index($request);
