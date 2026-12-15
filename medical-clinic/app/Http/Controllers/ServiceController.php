@@ -14,6 +14,7 @@ class ServiceController extends Controller
 {
     public function index(Request $request)
     {
+
         $category = strtolower(trim((string) $request->input('category', 'all')));
         if (! in_array($category, ['all', 'departments', 'diagnostics', 'procedures', 'pharmacy'], true)) {
             $category = 'all';

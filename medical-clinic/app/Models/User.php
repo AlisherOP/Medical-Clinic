@@ -96,19 +96,35 @@ class User extends Authenticatable
     }
 
     /**
-     * Determine whether the user may manage appointments on the full queue board.
+     * Determine whether the user may open the Dashboard section of the app.
      */
-    public function canManageAppointments(): bool
+    public function canAccessDashboardSection(): bool
     {
-        return $this->hasRole('admin', 'receptionist');
+        return $this->hasRole('admin');
     }
 
     /**
-     * Determine whether the user may modify surgical schedules and operation cases.
+     * Determine whether the user may open the Users & Entries section of the app.
      */
-    public function canManageOperations(): bool
+    public function canAccessUsersSection(): bool
+    {
+        return $this->hasRole('admin');
+    }
+
+    /**
+     * Determine whether the user may open the Analytics section of the app.
+     */
+    public function canAccessAnalyticsSection(): bool
     {
         return $this->hasRole('admin', 'doctor');
+    }
+
+    /**
+     * Determine whether the user may open the Audit Logs section of the app.
+     */
+    public function canAccessAuditLogsSection(): bool
+    {
+        return $this->hasRole('admin');
     }
 
     public function getFullNameAttribute(): string

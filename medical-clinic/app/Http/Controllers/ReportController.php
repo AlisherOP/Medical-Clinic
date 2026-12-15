@@ -12,6 +12,12 @@ class ReportController extends Controller
 {
     public function export(Request $request): StreamedResponse
     {
+        abort_unless(
+            $request->user()?->canAccessAnalyticsSection(),
+            403,
+            'Only administrators and doctors can export analytics reports.'
+        );
+
         $request->validate([
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date'],

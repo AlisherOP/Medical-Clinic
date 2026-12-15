@@ -12,6 +12,7 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\UserController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Guest Routes (Accessible only when unauthenticated)
@@ -27,7 +28,14 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/', function (Request $request) {
+        if (! $request->user()?->canAccessDashboardSection()) {
+            return redirect()->route('appointments.index');
+        }
+
+        return app(DashboardController::class)->index($request);
+    })->name('dashboard');
+
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::get('/dashboard/export', [DashboardController::class, 'export'])->name('dashboard.export');
     Route::post('/dashboard/broadcast', [DashboardController::class, 'broadcast'])->name('dashboard.broadcast');
