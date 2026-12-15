@@ -73,12 +73,10 @@
             <span>Doctors</span>
           </a>
         @endif
-        @if(auth()->user()?->canAccessServicesSection())
-          <a href="{{ Route::has('services.index') ? route('services.index') : $fallbackHomeRoute . '#services' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('services.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
-            <span>📋</span>
-            <span>Services</span>
-          </a>
-        @endif
+        <a href="{{ Route::has('services.index') ? route('services.index') : $fallbackHomeRoute . '#services' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('services.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
+          <span>📋</span>
+          <span>Services</span>
+        </a>
         <a href="{{ route('appointments.index') }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('appointments.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
           <span>📅</span>
           <span>Appointments</span>
