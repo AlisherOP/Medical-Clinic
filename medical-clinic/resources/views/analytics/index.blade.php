@@ -4,17 +4,17 @@
 @section('header_title', 'Operational Analytics')
 
 @section('header_badge')
-  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EEF2EC] text-[#14241E] border border-[#D4DDD0]">
+  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#EEF2EC] text-[#14241E] border border-[#D4DDD0]">
     Last {{ $days }} Days
   </span>
 @endsection
 
 @section('header_actions')
-  <div class="flex items-center gap-1.5 bg-[#F9F8F4] p-1 rounded-lg border border-[#E6E4DD] text-xs font-semibold">
+  <div class="flex items-center gap-1.5 bg-[#F9F8F4] p-1 rounded-lg border border-[#DCD9CE] text-sm font-semibold">
     @foreach([7, 14, 30] as $range)
       <a
         href="{{ route('analytics.index', ['days' => $range]) }}"
-        class="px-3 py-1 rounded-md transition {{ $days === $range ? 'bg-[#14241E] text-white' : 'text-[#1C1C1B] hover:bg-[#E6E4DD]' }}"
+        class="px-3.5 py-1.5 rounded-md transition {{ $days === $range ? 'bg-[#14241E] text-white' : 'text-[#1C1C1B] hover:bg-[#E6E4DD]' }}"
       >
         {{ $range }}d
       </a>
@@ -23,13 +23,13 @@
   <button
     type="button"
     onclick="window.print()"
-    class="px-3.5 py-1.5 rounded-lg bg-white border border-[#E6E4DD] text-xs font-semibold text-[#1C1C1B] hover:bg-[#F9F8F4] transition"
+    class="px-4 py-2 rounded-lg bg-white border border-[#DCD9CE] text-sm font-semibold text-[#1C1C1B] hover:bg-[#F9F8F4] transition cursor-pointer"
   >
     Print
   </button>
   <a
     href="{{ route('reports.export', ['from' => $exportFrom, 'to' => $exportTo]) }}"
-    class="px-3.5 py-1.5 rounded-lg bg-[#14241E] text-white text-xs font-semibold hover:bg-[#1E352C] transition"
+    class="px-4 py-2 rounded-lg bg-[#14241E] text-white text-sm font-semibold hover:bg-[#1E352C] transition"
   >
     Export CSV
   </a>
@@ -37,101 +37,101 @@
 
 @section('content')
   <!-- HEADER BANNER -->
-  <div class="bg-white p-6 lg:p-5 rounded-xl border border-[#E6E4DD] flex flex-wrap items-center justify-between gap-4 lg:gap-3">
+  <div class="bg-white p-6 rounded-xl border border-[#E6E4DD] flex flex-wrap items-center justify-between gap-4 shadow-2xs">
     <div>
-      <p class="text-[10px] font-bold tracking-widest uppercase text-[#6E716A] mb-1">Trends &amp; Utilization</p>
-      <h2 class="text-3xl lg:text-2xl font-bold text-[#1C1C1B]">Clinic Analytics</h2>
-      <p class="text-xs text-[#6E716A] mt-0.5">
+      <p class="text-xs font-bold tracking-widest uppercase text-[#2E6F56] mb-1">Trends &amp; Utilization</p>
+      <h2 class="text-3xl font-bold tracking-tight text-[#14241E]">Clinic Analytics</h2>
+      <p class="text-sm text-[#5C615B] mt-1">
         Visit velocity, appointment outcomes, peak booking slots, provider distribution, and printable reports
       </p>
     </div>
   </div>
 
   <!-- TOP METRIC CARDS -->
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-3">
-    <div class="bg-white p-5 lg:p-4 rounded-xl border border-[#E6E4DD]">
-      <div class="flex items-center justify-between mb-3 lg:mb-2">
-        <span class="text-[11px] font-semibold text-[#6E716A]">Visits ({{ $days }}d)</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Avg {{ $avgDailyVisits }}/day</span>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+    <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="text-sm font-semibold text-[#3A3E3A]">Visits ({{ $days }}d)</span>
+        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Avg {{ $avgDailyVisits }}/day</span>
       </div>
-      <p class="text-3xl lg:text-2xl font-bold text-[#1C1C1B]">{{ $totalVisits }}</p>
-      <p class="text-[11px] text-[#6E716A] mt-1">Peak day: {{ $peakDayLabel }} ({{ $peakDayCount }} visits)</p>
+      <p class="text-3xl font-bold tracking-tight text-[#14241E]">{{ $totalVisits }}</p>
+      <p class="text-xs text-[#5C615B] mt-1.5">Peak: {{ $peakDayLabel }} ({{ $peakDayCount }})</p>
     </div>
 
-    <div class="bg-white p-5 lg:p-4 rounded-xl border border-[#E6E4DD]">
-      <div class="flex items-center justify-between mb-3 lg:mb-2">
-        <span class="text-[11px] font-semibold text-[#6E716A]">Completion Rate</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Outcomes</span>
+    <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="text-sm font-semibold text-[#3A3E3A]">Completion Rate</span>
+        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Outcomes</span>
       </div>
-      <p class="text-3xl lg:text-2xl font-bold text-[#1C1C1B]">{{ $completionRate }}%</p>
-      <p class="text-[11px] text-[#6E716A] mt-1">{{ $completedCount }} completed · {{ $cancellationRate }}% cancelled</p>
+      <p class="text-3xl font-bold tracking-tight text-[#14241E]">{{ $completionRate }}%</p>
+      <p class="text-xs text-[#5C615B] mt-1.5">{{ $completedCount }} completed · {{ $cancellationRate }}% cancelled</p>
     </div>
 
-    <div class="bg-white p-5 lg:p-4 rounded-xl border border-[#E6E4DD]">
-      <div class="flex items-center justify-between mb-3 lg:mb-2">
-        <span class="text-[11px] font-semibold text-[#6E716A]">Active Queue</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Pipeline</span>
+    <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="text-sm font-semibold text-[#3A3E3A]">Active Queue</span>
+        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Pipeline</span>
       </div>
-      <p class="text-3xl lg:text-2xl font-bold text-[#1C1C1B]">{{ $pendingCount }}</p>
-      <p class="text-[11px] text-[#6E716A] mt-1">{{ $noShowCount }} no-shows in window</p>
+      <p class="text-3xl font-bold tracking-tight text-[#14241E]">{{ $pendingCount }}</p>
+      <p class="text-xs text-[#5C615B] mt-1.5">{{ $noShowCount }} no-shows in window</p>
     </div>
 
-    <div class="bg-white p-5 lg:p-4 rounded-xl border border-[#E6E4DD]">
-      <div class="flex items-center justify-between mb-3 lg:mb-2">
-        <span class="text-[11px] font-semibold text-[#6E716A]">New Patients</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Intake</span>
+    <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="text-sm font-semibold text-[#3A3E3A]">New Patients</span>
+        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Intake</span>
       </div>
-      <p class="text-3xl lg:text-2xl font-bold text-[#1C1C1B]">{{ $newPatientsCount }}</p>
-      <p class="text-[11px] text-[#6E716A] mt-1">Registered in selected window</p>
+      <p class="text-3xl font-bold tracking-tight text-[#14241E]">{{ $newPatientsCount }}</p>
+      <p class="text-xs text-[#5C615B] mt-1.5">Registered in selected window</p>
     </div>
 
-    <div class="bg-white p-5 lg:p-4 rounded-xl border border-[#E6E4DD]">
-      <div class="flex items-center justify-between mb-3 lg:mb-2">
-        <span class="text-[11px] font-semibold text-[#6E716A]">Ward &amp; Registry</span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#EEF2EC] text-[#14241E]">Capacity</span>
+    <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="text-sm font-semibold text-[#3A3E3A]">Ward &amp; Registry</span>
+        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Capacity</span>
       </div>
-      <p class="text-3xl lg:text-2xl font-bold text-[#1C1C1B]">{{ $occupiedBeds }}/{{ $totalBeds }}</p>
-      <p class="text-[11px] text-[#6E716A] mt-1">{{ $occupancyRate }}% occupancy · {{ $totalPatients }} registered patients</p>
+      <p class="text-3xl font-bold tracking-tight text-[#14241E]">{{ $occupiedBeds }}/{{ $totalBeds }}</p>
+      <p class="text-xs text-[#5C615B] mt-1.5">{{ $occupancyRate }}% occupancy · {{ $totalPatients }} patients</p>
     </div>
   </div>
 
   <!-- MAIN ANALYTICS GRID -->
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-4 items-start">
-    <!-- Left 2 Columns: Daily Trend -->
-    <div class="lg:col-span-2 space-y-6 lg:space-y-4">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    <!-- Left 2 Columns: Daily Trend & Recent Log -->
+    <div class="lg:col-span-2 space-y-6">
       <!-- Daily Visit Trend -->
-      <div class="bg-white p-5 lg:p-4 rounded-xl border border-[#E6E4DD] space-y-4 lg:space-y-3">
-        <div class="flex items-center justify-between border-b border-[#E6E4DD] pb-3 lg:pb-2">
+      <div class="bg-white p-6 rounded-xl border border-[#E6E4DD] space-y-4 shadow-2xs">
+        <div class="flex items-center justify-between border-b border-[#E6E4DD] pb-3.5">
           <div>
-            <h3 class="text-sm font-bold text-[#1C1C1B]">Daily Appointment Trend</h3>
-            <p class="text-[11px] text-[#6E716A]">Volume across the last {{ $days }} days</p>
+            <h3 class="text-base font-bold text-[#14241E]">Daily Appointment Trend</h3>
+            <p class="text-xs text-[#5C615B] mt-0.5">Volume across the last {{ $days }} days</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F3F1EA] text-[#1C1C1B]">
+          <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EEF2EC] text-[#14241E]">
             {{ $totalVisits }} Total
           </span>
         </div>
 
-        <div class="pt-2 lg:pt-1">
-          <div class="h-44 lg:h-32 flex items-end gap-1.5 px-1">
+        <div class="pt-4">
+          <div class="h-48 flex items-end gap-1.5 px-1">
             @foreach($dailySeries as $point)
               @php
                 $heightPct = $point['count'] > 0 ? max(10, round(($point['count'] / $maxDailyCount) * 100)) : 4;
               @endphp
               <div class="flex-1 flex flex-col items-center justify-end h-full min-w-0 group" title="{{ $point['full_label'] }}: {{ $point['count'] }} visits">
-                <span class="text-[10px] font-semibold text-[#1C1C1B] mb-1 {{ $point['count'] === 0 ? 'text-[#A3A89E]' : '' }}">
+                <span class="text-xs font-bold text-[#1C1C1B] mb-1.5 {{ $point['count'] === 0 ? 'opacity-40' : '' }}">
                   {{ $point['count'] }}
                 </span>
                 <div
-                  class="w-full rounded-t transition {{ $point['count'] > 0 ? 'bg-[#14241E] group-hover:bg-[#2A4239]' : 'bg-[#ECEAE2]' }}"
+                  class="w-full rounded-t-md transition-all duration-300 {{ $point['count'] > 0 ? 'bg-[#2E6F56] group-hover:bg-[#14241E]' : 'bg-[#ECEAE2]' }}"
                   style="height: {{ $heightPct }}%;"
                 ></div>
               </div>
             @endforeach
           </div>
 
-          <div class="flex items-center gap-1.5 px-1 mt-2 border-t border-[#F0EFEA] pt-1.5">
+          <div class="flex items-center gap-1.5 px-1 mt-2 border-t border-[#E6E4DD] pt-2">
             @foreach($dailySeries as $point)
-              <div class="flex-1 text-center text-[10px] text-[#6E716A] truncate">
+              <div class="flex-1 text-center text-xs font-medium text-[#5C615B] truncate">
                 {{ $point['label'] }}
               </div>
             @endforeach
@@ -140,25 +140,25 @@
       </div>
 
       <!-- RECENT APPOINTMENT LOG -->
-      <div class="bg-white p-5 lg:p-4 rounded-xl border border-[#E6E4DD] space-y-4 lg:space-y-3">
-        <div class="flex items-center justify-between border-b border-[#E6E4DD] pb-3 lg:pb-2">
+      <div class="bg-white p-6 rounded-xl border border-[#E6E4DD] space-y-4 shadow-2xs">
+        <div class="flex items-center justify-between border-b border-[#E6E4DD] pb-3.5">
           <div>
-            <h3 class="text-sm font-bold text-[#1C1C1B]">Recent Appointment Log</h3>
-            <p class="text-[11px] text-[#6E716A]">Showing up to 15 most recent visits in the selected window (Export CSV for full dataset)</p>
+            <h3 class="text-base font-bold text-[#14241E]">Recent Appointment Log</h3>
+            <p class="text-xs text-[#5C615B] mt-0.5">Showing up to 15 most recent visits in the selected window (Export CSV for full dataset)</p>
           </div>
-          <a href="{{ route('appointments.index') }}" class="text-[11px] font-semibold text-[#14241E] hover:underline">
+          <a href="{{ route('appointments.index') }}" class="text-xs font-bold text-[#14241E] hover:underline shrink-0">
             Queue Board →
           </a>
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
+          <table class="w-full text-left text-sm">
             <thead>
-              <tr class="border-b border-[#E6E4DD] text-[11px] uppercase tracking-wider text-[#6E716A]">
-                <th class="py-2.5 lg:py-1.5 pr-3">Date &amp; Time</th>
-                <th class="py-2.5 lg:py-1.5 px-3">Patient</th>
-                <th class="py-2.5 lg:py-1.5 px-3">Doctor</th>
-                <th class="py-2.5 lg:py-1.5 pl-3 text-right">Status</th>
+              <tr class="border-b border-[#E6E4DD] text-xs font-bold uppercase tracking-wider text-[#5C615B]">
+                <th class="py-3 pr-3">Date &amp; Time</th>
+                <th class="py-3 px-3">Patient</th>
+                <th class="py-3 px-3">Doctor</th>
+                <th class="py-3 pl-3 text-right">Status</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[#F0EFEA]">
@@ -181,19 +181,19 @@
                     default => 'bg-[#F3F1EA] text-[#1C1C1B]',
                   };
                 @endphp
-                <tr class="hover:bg-[#F9F8F4]">
-                  <td class="py-2.5 lg:py-1.5 pr-3 font-medium text-[#1C1C1B] whitespace-nowrap">{{ $formattedTime }}</td>
-                  <td class="py-2.5 lg:py-1.5 px-3 font-semibold text-[#1C1C1B]">{{ $patientName }}</td>
-                  <td class="py-2.5 lg:py-1.5 px-3 text-[#6E716A]">{{ $doctorName }}</td>
-                  <td class="py-2.5 lg:py-1.5 pl-3 text-right">
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize {{ $statusBg }}">
+                <tr class="hover:bg-[#F9F8F4] transition">
+                  <td class="py-3.5 pr-3 font-medium text-[#1C1C1B] whitespace-nowrap">{{ $formattedTime }}</td>
+                  <td class="py-3.5 px-3 font-semibold text-[#1C1C1B]">{{ $patientName }}</td>
+                  <td class="py-3.5 px-3 text-[#5C615B]">{{ $doctorName }}</td>
+                  <td class="py-3.5 pl-3 text-right whitespace-nowrap">
+                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold capitalize {{ $statusBg }}">
                       {{ str_replace('_', ' ', $rawStatus) }}
                     </span>
                   </td>
                 </tr>
               @empty
                 <tr>
-                  <td colspan="4" class="py-6 lg:py-4 text-center text-[11px] text-[#6E716A]">
+                  <td colspan="4" class="py-8 text-center text-sm text-[#5C615B]">
                     No appointments found in the selected window.
                   </td>
                 </tr>
@@ -205,23 +205,23 @@
     </div>
 
     <!-- Right Column: Status Breakdown + Top Doctors -->
-    <div class="space-y-6 lg:space-y-4">
+    <div class="space-y-6">
       <!-- Status Distribution -->
-      <div class="bg-white p-5 lg:p-4 rounded-xl border border-[#E6E4DD] space-y-4 lg:space-y-3">
-        <div class="border-b border-[#E6E4DD] pb-3 lg:pb-2">
-          <h3 class="text-sm font-bold text-[#1C1C1B]">Status Breakdown</h3>
-          <p class="text-[11px] text-[#6E716A]">Share of appointments in window</p>
+      <div class="bg-white p-6 rounded-xl border border-[#E6E4DD] space-y-4 shadow-2xs">
+        <div class="border-b border-[#E6E4DD] pb-3.5">
+          <h3 class="text-base font-bold text-[#14241E]">Status Breakdown</h3>
+          <p class="text-xs text-[#5C615B] mt-0.5">Share of appointments in window</p>
         </div>
 
-        <div class="space-y-3.5 lg:space-y-2.5 text-xs">
+        <div class="space-y-4 text-sm">
           @foreach($statusBreakdown as $item)
-            <div class="space-y-1">
+            <div class="space-y-1.5">
               <div class="flex items-center justify-between">
-                <span class="font-medium text-[#1C1C1B]">{{ $item['label'] }}</span>
-                <span class="font-semibold text-[#1C1C1B]">{{ $item['count'] }} <span class="text-[#6E716A]">({{ $item['pct'] }}%)</span></span>
+                <span class="font-semibold text-[#1C1C1B]">{{ $item['label'] }}</span>
+                <span class="font-bold text-[#14241E]">{{ $item['count'] }} <span class="text-xs font-medium text-[#5C615B]">({{ $item['pct'] }}%)</span></span>
               </div>
-              <div class="h-1.5 w-full rounded-full bg-[#EFECE4] overflow-hidden">
-                <div class="h-full rounded-full {{ $item['bar_class'] }}" style="width: {{ $item['pct'] }}%;"></div>
+              <div class="h-2.5 w-full rounded-full bg-[#ECEAE2] overflow-hidden">
+                <div class="h-full rounded-full {{ $item['bar_class'] }} transition-all duration-300" style="width: {{ $item['pct'] }}%;"></div>
               </div>
             </div>
           @endforeach
@@ -229,33 +229,32 @@
       </div>
 
       <!-- Top Physicians -->
-      <div class="bg-white p-5 lg:p-4 rounded-xl border border-[#E6E4DD] space-y-4 lg:space-y-3">
-        <div class="border-b border-[#E6E4DD] pb-3 lg:pb-2">
-          <h3 class="text-sm font-bold text-[#1C1C1B]">Top Physicians by Visits</h3>
-          <p class="text-[11px] text-[#6E716A]">Highest volume in selected period</p>
+      <div class="bg-white p-6 rounded-xl border border-[#E6E4DD] space-y-4 shadow-2xs">
+        <div class="border-b border-[#E6E4DD] pb-3.5">
+          <h3 class="text-base font-bold text-[#14241E]">Top Physicians by Visits</h3>
+          <p class="text-xs text-[#5C615B] mt-0.5">Highest volume in selected period</p>
         </div>
 
-        <div class="space-y-3 text-xs">
+        <div class="space-y-4 text-sm">
           @forelse($topDoctors as $doc)
             @php
               $docWidth = $doc['total'] > 0 ? max(8, round(($doc['total'] / $maxDoctorVisits) * 100)) : 0;
             @endphp
-            <div class="space-y-1">
+            <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-semibold text-[#1C1C1B] truncate">{{ $doc['name'] }}</span>
-                <span class="text-[11px] font-bold text-[#14241E] shrink-0">{{ $doc['total'] }}</span>
+                <span class="text-sm font-bold text-[#14241E] shrink-0">{{ $doc['total'] }}</span>
               </div>
-              <div class="h-1.5 w-full rounded-full bg-[#EFECE4] overflow-hidden">
-                <div class="h-full rounded-full bg-[#14241E]" style="width: {{ $docWidth }}%;"></div>
+              <div class="h-2.5 w-full rounded-full bg-[#ECEAE2] overflow-hidden">
+                <div class="h-full rounded-full bg-[#2E6F56] transition-all duration-300" style="width: {{ $docWidth }}%;"></div>
               </div>
-              <p class="text-[10px] text-[#6E716A]">{{ $doc['specialty'] }} · {{ $doc['completed'] }} completed</p>
+              <p class="text-xs text-[#5C615B]">{{ $doc['specialty'] }} · {{ $doc['completed'] }} completed</p>
             </div>
           @empty
-            <p class="text-[11px] text-[#6E716A] text-center py-3">No doctor visit data available.</p>
+            <p class="text-xs text-[#5C615B] text-center py-4">No doctor visit data available.</p>
           @endforelse
         </div>
       </div>
     </div>
   </div>
-
 @endsection
