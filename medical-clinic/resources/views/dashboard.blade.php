@@ -32,6 +32,12 @@
         </div>
       </div>
 
+      @php
+        $fallbackHomeRoute = auth()->user()?->canAccessDashboardSection()
+          ? route('dashboard')
+          : route('appointments.index');
+      @endphp
+
       <!-- Navigation Links -->
       <nav class="space-y-0.5 text-xs font-medium">
         @if(auth()->user()?->canAccessDashboardSection())
@@ -46,10 +52,12 @@
             <span>Doctors</span>
           </a>
         @endif
-        <a href="{{ Route::has('services.index') ? route('services.index') : route('dashboard') . '#services' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('services.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
-          <span>📋</span>
-          <span>Services</span>
-        </a>
+        @if(auth()->user()?->canAccessServicesSection())
+          <a href="{{ Route::has('services.index') ? route('services.index') : $fallbackHomeRoute . '#services' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('services.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
+            <span>📋</span>
+            <span>Services</span>
+          </a>
+        @endif
         <a href="{{ Route::has('appointments.index') ? route('appointments.index') : '#appointments' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-[#C4C7BE] hover:bg-white/10 hover:text-white transition">
           <span>📅</span>
           <span>Appointments</span>
@@ -58,7 +66,7 @@
           <span>⏱</span>
           <span>Operation Schedule</span>
         </a>
-        <a href="{{ Route::has('analytics.index') ? route('analytics.index') : route('dashboard') . '#analytics' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('analytics.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
+        <a href="{{ Route::has('analytics.index') ? route('analytics.index') : $fallbackHomeRoute . '#analytics' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('analytics.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
           <span>📊</span>
           <span>Analytics</span>
         </a>
@@ -68,7 +76,7 @@
             <span>Users &amp; Entries</span>
           </a>
         @endif
-        <a href="{{ Route::has('audit-logs.index') ? route('audit-logs.index') : route('dashboard') . '#audit-logs' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('audit-logs.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
+        <a href="{{ Route::has('audit-logs.index') ? route('audit-logs.index') : $fallbackHomeRoute . '#audit-logs' }}" class="flex items-center gap-3 px-2.5 py-2 rounded-lg {{ request()->routeIs('audit-logs.*') ? 'bg-white/15 text-white font-semibold' : 'text-[#C4C7BE] hover:bg-white/10 hover:text-white transition' }}">
           <span>🛡</span>
           <span>Audit Logs</span>
         </a>

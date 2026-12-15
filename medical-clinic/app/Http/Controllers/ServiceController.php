@@ -14,6 +14,12 @@ class ServiceController extends Controller
 {
     public function index(Request $request)
     {
+        abort_unless(
+            $request->user()?->canAccessServicesSection(),
+            403,
+            'Only administrators and doctors can access the Services catalog.'
+        );
+
         $category = strtolower(trim((string) $request->input('category', 'all')));
         if (! in_array($category, ['all', 'departments', 'diagnostics', 'procedures', 'pharmacy'], true)) {
             $category = 'all';
