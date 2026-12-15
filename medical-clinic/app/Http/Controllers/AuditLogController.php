@@ -16,6 +16,12 @@ class AuditLogController extends Controller
 {
     public function index(Request $request)
     {
+        abort_unless(
+            $request->user()?->canAccessAuditLogsSection(),
+            403,
+            'Only administrators can access Audit Logs.'
+        );
+
         $category = strtolower(trim((string) $request->input('category', 'all')));
         if (! in_array($category, ['all', 'appointments', 'users', 'beds', 'billing'], true)) {
             $category = 'all';

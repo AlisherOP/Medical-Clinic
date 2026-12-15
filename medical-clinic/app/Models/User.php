@@ -119,6 +119,14 @@ class User extends Authenticatable
         return $this->hasRole('admin', 'doctor');
     }
 
+    /**
+     * Determine whether the user may open the Audit Logs section of the app.
+     */
+    public function canAccessAuditLogsSection(): bool
+    {
+        return $this->hasRole('admin');
+    }
+
     public function getFullNameAttribute(): string
     {
         return "{$this->first_name} {$this->last_name}";
