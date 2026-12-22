@@ -77,14 +77,9 @@
         <p class="text-3xl font-bold text-[#1C1C1B]" id="kpi-caseload-total">
           {{ $metrics['caseload']['total'] }} <span class="text-sm font-sans font-medium text-[#6E716A]">Cases</span>
         </p>
-      </div>
-      <div class="mt-4 pt-3 border-t border-[#F0EFEA] flex items-center gap-2 flex-wrap text-xs">
-        <span class="px-2 py-0.5 rounded font-semibold text-[11px] bg-[#F9EAEA] text-[#8B2626]" id="kpi-caseload-emergency">
-          🚨 {{ $metrics['caseload']['emergency'] }} Emergency
-        </span>
-        <span class="text-[11px] text-[#6E716A]" id="kpi-caseload-elective">
-          ({{ $metrics['caseload']['elective'] }} Elective)
-        </span>
+        <p class="text-[11px] text-[#6E716A] mt-1.5" id="kpi-caseload-elective">
+          {{ $metrics['caseload']['elective'] }} Elective
+        </p>
       </div>
     </div>
 
@@ -94,17 +89,9 @@
         <div class="flex items-center justify-between mb-3">
           <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">2. Today's Completed</span>
         </div>
-        <p class="text-3xl font-bold text-[#14241E]" id="kpi-completed-count">
+        <p class="text-3xl font-bold text-[#1C1C1B]" id="kpi-completed-count">
           {{ $metrics['completed']['completed'] }} <span class="text-sm font-sans font-medium text-[#6E716A]">Done</span>
         </p>
-      </div>
-      <div class="mt-4 pt-3 border-t border-[#F0EFEA] flex items-center gap-2 flex-wrap text-xs">
-        <span class="px-2 py-0.5 rounded font-semibold text-[11px] bg-[#EEF2EC] text-[#14241E]" id="kpi-active-count">
-          🔵 {{ $metrics['completed']['active'] }} Active in OR
-        </span>
-        <span class="px-2 py-0.5 rounded font-semibold text-[11px] bg-[#F3F1EA] text-[#1C1C1B]" id="kpi-pending-count">
-          ⏳ {{ $metrics['completed']['pending'] }} Pending
-        </span>
       </div>
     </div>
 
@@ -114,14 +101,9 @@
         <div class="flex items-center justify-between mb-3">
           <span class="text-[11px] font-semibold text-[#6E716A] uppercase tracking-wider">3. Today's Cancelled</span>
         </div>
-        <p class="text-3xl font-bold text-[#8B2626]" id="kpi-cancelled-count">
+        <p class="text-3xl font-bold text-[#1C1C1B]" id="kpi-cancelled-count">
           {{ $metrics['cancelled']['cancelled'] }} <span class="text-sm font-sans font-medium text-[#6E716A]">Cancelled</span>
         </p>
-      </div>
-      <div class="mt-4 pt-3 border-t border-[#F0EFEA] flex items-center gap-2 text-xs">
-        <span class="px-2.5 py-0.5 rounded font-semibold text-[11px] bg-[#F3F1EA] text-[#475569]" id="kpi-audit-status">
-          🛡️ {{ $metrics['cancelled']['audit_status'] }}
-        </span>
       </div>
     </div>
 
@@ -142,14 +124,6 @@
             style="width: {{ min(100, $metrics['theatre_utilization']['rate']) }}%;"
           ></div>
         </div>
-      </div>
-      <div class="mt-4 pt-3 border-t border-[#F0EFEA] flex items-center justify-between text-xs">
-        <span class="px-2 py-0.5 rounded font-semibold text-[11px] bg-[#EEF2EC] text-[#14241E]" id="kpi-avg-duration">
-          ⏱️ {{ $metrics['theatre_utilization']['avg_duration_minutes'] }} min avg duration
-        </span>
-        <span class="text-[11px] text-[#6E716A]" id="kpi-theatres-count">
-          {{ $metrics['theatre_utilization']['active_theatres'] }} Active ORs
-        </span>
       </div>
     </div>
 
@@ -523,13 +497,9 @@
         if (caseloadEl) {
           caseloadEl.innerHTML = `${m.caseload.total} <span class="text-sm font-sans font-medium text-[#6E716A]">Cases</span>`;
         }
-        const emergencyEl = document.getElementById('kpi-caseload-emergency');
-        if (emergencyEl) {
-          emergencyEl.textContent = `🚨 ${m.caseload.emergency} Emergency`;
-        }
         const electiveEl = document.getElementById('kpi-caseload-elective');
         if (electiveEl) {
-          electiveEl.textContent = `(${m.caseload.elective} Elective)`;
+          electiveEl.textContent = `${m.caseload.elective} Elective`;
         }
 
         // 2. Completed
@@ -537,23 +507,10 @@
         if (completedEl) {
           completedEl.innerHTML = `${m.completed.completed} <span class="text-sm font-sans font-medium text-[#6E716A]">Done</span>`;
         }
-        const activeEl = document.getElementById('kpi-active-count');
-        if (activeEl) {
-          activeEl.textContent = `🔵 ${m.completed.active} Active in OR`;
-        }
-        const pendingEl = document.getElementById('kpi-pending-count');
-        if (pendingEl) {
-          pendingEl.textContent = `⏳ ${m.completed.pending} Pending`;
-        }
-
         // 3. Cancelled
         const cancelledEl = document.getElementById('kpi-cancelled-count');
         if (cancelledEl) {
           cancelledEl.innerHTML = `${m.cancelled.cancelled} <span class="text-sm font-sans font-medium text-[#6E716A]">Cancelled</span>`;
-        }
-        const auditEl = document.getElementById('kpi-audit-status');
-        if (auditEl) {
-          auditEl.textContent = `🛡️ ${m.cancelled.audit_status}`;
         }
 
         // 4. Theatre Utilization
@@ -565,15 +522,6 @@
         if (progressEl) {
           progressEl.style.width = `${Math.min(100, m.theatre_utilization.rate)}%`;
         }
-        const durationEl = document.getElementById('kpi-avg-duration');
-        if (durationEl) {
-          durationEl.textContent = `⏱️ ${m.theatre_utilization.avg_duration_minutes} min avg duration`;
-        }
-        const theatresEl = document.getElementById('kpi-theatres-count');
-        if (theatresEl) {
-          theatresEl.textContent = `${m.theatre_utilization.active_theatres} Active ORs`;
-        }
-
         if (data.operations) {
           renderOperationsTable(data.operations);
         }

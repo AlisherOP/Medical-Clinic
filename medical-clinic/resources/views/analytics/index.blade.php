@@ -52,7 +52,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
       <div class="flex items-center justify-between gap-2 mb-3">
         <span class="text-sm font-semibold text-[#3A3E3A]">Visits ({{ $days }}d)</span>
-        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Avg {{ $avgDailyVisits }}/day</span>
       </div>
       <p class="text-3xl font-bold tracking-tight text-[#14241E]">{{ $totalVisits }}</p>
       <p class="text-xs text-[#5C615B] mt-1.5">Peak: {{ $peakDayLabel }} ({{ $peakDayCount }})</p>
@@ -61,7 +60,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
       <div class="flex items-center justify-between gap-2 mb-3">
         <span class="text-sm font-semibold text-[#3A3E3A]">Completion Rate</span>
-        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Outcomes</span>
       </div>
       <p class="text-3xl font-bold tracking-tight text-[#14241E]">{{ $completionRate }}%</p>
       <p class="text-xs text-[#5C615B] mt-1.5">{{ $completedCount }} completed · {{ $cancellationRate }}% cancelled</p>
@@ -70,7 +68,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
       <div class="flex items-center justify-between gap-2 mb-3">
         <span class="text-sm font-semibold text-[#3A3E3A]">Active Queue</span>
-        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Pipeline</span>
       </div>
       <p class="text-3xl font-bold tracking-tight text-[#14241E]">{{ $pendingCount }}</p>
       <p class="text-xs text-[#5C615B] mt-1.5">{{ $noShowCount }} no-shows in window</p>
@@ -79,7 +76,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
       <div class="flex items-center justify-between gap-2 mb-3">
         <span class="text-sm font-semibold text-[#3A3E3A]">New Patients</span>
-        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Intake</span>
       </div>
       <p class="text-3xl font-bold tracking-tight text-[#14241E]">{{ $newPatientsCount }}</p>
       <p class="text-xs text-[#5C615B] mt-1.5">Registered in selected window</p>
@@ -88,7 +84,6 @@
     <div class="bg-white p-5 rounded-xl border border-[#E6E4DD] shadow-2xs">
       <div class="flex items-center justify-between gap-2 mb-3">
         <span class="text-sm font-semibold text-[#3A3E3A]">Ward &amp; Registry</span>
-        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#EEF2EC] text-[#14241E] shrink-0">Capacity</span>
       </div>
       <p class="text-3xl font-bold tracking-tight text-[#14241E]">{{ $occupiedBeds }}/{{ $totalBeds }}</p>
       <p class="text-xs text-[#5C615B] mt-1.5">{{ $occupancyRate }}% occupancy · {{ $totalPatients }} patients</p>
@@ -131,7 +126,7 @@
 
           <div class="flex items-center gap-1.5 px-1 mt-2 border-t border-[#E6E4DD] pt-2">
             @foreach($dailySeries as $point)
-              <div class="flex-1 text-center text-xs font-medium text-[#5C615B] truncate">
+              <div class="flex-1 text-center font-medium text-[#5C615B] {{ $days > 14 ? 'text-[10px] leading-none' : 'text-xs truncate' }}">
                 {{ $point['label'] }}
               </div>
             @endforeach

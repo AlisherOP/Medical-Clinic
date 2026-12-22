@@ -122,7 +122,7 @@ class AnalyticsController extends Controller
 
             $dailySeries[] = [
                 'date' => $key,
-                'label' => $days <= 14 ? $dayCarbon->format('M d') : ($i % 3 === 0 ? $dayCarbon->format('M d') : ''),
+                'label' => $days <= 14 ? $dayCarbon->format('M d') : $dayCarbon->format('j'),
                 'full_label' => $dayCarbon->format('M d, Y'),
                 'count' => $count,
             ];

@@ -64,6 +64,30 @@ class AnalyticsControllerTest extends TestCase
         $res30->assertViewHas('completedCount', 2);
     }
 
+    public function test_analytics_thirty_day_trend_labels_are_day_numbers_only(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $res30 = $this->actingAs($admin)->get('/analytics?days=30');
+        $res30->assertOk();
+
+        $series30 = $res30->viewData('dailySeries');
+        $this->assertCount(30, $series30);
+        foreach ($series30 as $point) {
+            $this->assertMatchesRegularExpression('/^\d{1,2}$/', $point['label']);
+            $this->assertNotSame('', $point['label']);
+        }
+
+        $res14 = $this->actingAs($admin)->get('/analytics?days=14');
+        $res14->assertOk();
+
+        $series14 = $res14->viewData('dailySeries');
+        $this->assertCount(14, $series14);
+        foreach ($series14 as $point) {
+            $this->assertMatchesRegularExpression('/^[A-Z][a-z]{2} \d{2}$/', $point['label']);
+        }
+    }
+
     public function test_analytics_defaults_invalid_days_parameter_to_fourteen(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
